@@ -1,0 +1,18 @@
+# moe_ideal: MoE ideal-HBF (default queue sizes, channel-hashed buffer).
+# Tokens are filled in by experiments/exp.py config (called by run_one.sh) from experiments.csv and traces/<model>/.
+-gpgpu_cache:dl2 S:128:128:16,L:B:m:L:X,A:192:4,32:0,32
+-gpgpu_dram_partition_queues 64:64:64:64
+-icnt_in_buffer_limit 512
+-icnt_out_buffer_limit 512
+-gpgpu_hbf_enabled 1
+-gpgpu_hbf_latency_ns ${HBF_LAT_NS}
+-gpgpu_hbf_weight_addr_file ${WEIGHTS}
+-gpgpu_total_hbf_bw_gbps 250
+-gpgpu_channels_per_stack 5
+-gpgpu_weight_pages_file ${PAGES}
+-gpgpu_hbf_ideal 1
+-gpgpu_lhb_enabled 1
+-gpgpu_lhb_size_kb ${LHB_KB}
+-gpgpu_lhb_assoc 0
+-gpgpu_lhb_policy FIFO
+-gpgpu_lhb_channel_hash 1

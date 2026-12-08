@@ -1,0 +1,40 @@
+# Ramulator2 HBM2e configuration for NVIDIA A100
+# Each Ramulator2 instance models one pseudo-channel (one per memory partition).
+# A100 has 40 memory partitions, each with a 128-bit bus.
+#
+# GPGPU-Sim DRAM clock: 1512 MHz. Ramulator2 is ticked once per DRAM cycle.
+# HBM2E_A100 preset: tCK=648ps (clock=1543MHz, rate=3086MT/s).
+# All timing parameters scaled from HBM2_2Gbps to preserve real-time (ns) values.
+#
+# Bus configuration: 128-bit channel, BL=2 beats per command = 32 bytes.
+# This matches GPGPU-Sim's dram_atom_size = BL(2) x busW(16) x n_mem(1) = 32 bytes.
+
+Frontend:
+  impl: GEM5
+
+MemorySystem:
+  impl: GenericDRAM
+  clock_ratio: 1
+
+  DRAM:
+    impl: HBM2
+    org:
+      preset: HBM2e_16Gb
+    timing:
+      preset: HBM2e_A100
+
+  Controller:
+    impl: Generic
+    dual_cmd_bus: true
+    dual_cmd_bus_cap: 4
+    Scheduler:
+      impl: FRFCFS
+    RefreshManager:
+      impl: AllBank
+    RowPolicy:
+      impl: OpenRowPolicy
+      cap: 2
+    plugins:
+
+  AddrMapper:
+    impl: MOP2CLXOR

@@ -1,0 +1,38 @@
+SlipStream (HPCA 2027) artifact -- license summary
+
+sim/accel-sim-framework/   Accel-Sim and GPGPU-Sim with the SlipStream, H3, ideal-HBF and HBF-naive models.
+                           BSD license: sim/accel-sim-framework/LICENSE and
+                           sim/accel-sim-framework/gpu-simulator/gpgpu-sim/COPYRIGHT.
+                           Vendored pybind11: BSD-3-Clause (gpu-simulator/extern/pybind11/LICENSE).
+sim/ramulator2/            Ramulator2 with the HBF memory model.
+                           MIT license: sim/ramulator2/LICENSE.
+                           Vendored yaml-cpp, spdlog, argparse: MIT (sim/ramulator2/ext/*/LICENSE).
+traces/                    Kernel traces and SlipStream metadata: Creative Commons Attribution 4.0
+                           International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Everything else            (build/run scripts, experiments/, analysis/, env/, docs/): MIT license below.
+
+Our modifications to Accel-Sim/GPGPU-Sim and Ramulator2 are released under the license of the file they
+modify. Third-party code bundled inside these trees keeps its own license: see the notes in
+gpgpu-sim/COPYRIGHT (files derived from NVIDIA sources, BookSim, decuda, etc.), the NVIDIA SDK headers under
+gpgpu-sim/debug_tools/, and the license files under sim/ramulator2/ext/ (incl. googletest in yaml-cpp/test)
+and gpu-simulator/extern/.
+
+-----------------------------------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 The SlipStream authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without
+limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

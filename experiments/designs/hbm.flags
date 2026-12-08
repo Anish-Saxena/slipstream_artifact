@@ -1,0 +1,2 @@
+# hbm: HBM-only system (weights in HBM): no HBF flags.
+# Tokens are filled in by experiments/exp.py config (called by run_one.sh) from experiments.csv and traces/<model>/.

@@ -1,0 +1,12 @@
+# naive: HBF-naive: on-demand 4 KB page fetch from HBF, no prefetching (4 KB buffer).
+# Tokens are filled in by experiments/exp.py config (called by run_one.sh) from experiments.csv and traces/<model>/.
+-gpgpu_hbf_enabled 1
+-gpgpu_hbf_latency_ns ${HBF_LAT_NS}
+-gpgpu_hbf_weight_addr_file ${WEIGHTS}
+-gpgpu_total_hbf_bw_gbps 250
+-gpgpu_channels_per_stack 5
+-gpgpu_weight_pages_file ${PAGES}
+-gpgpu_lhb_enabled 1
+-gpgpu_lhb_size_kb ${LHB_KB}
+-gpgpu_lhb_assoc 0
+-gpgpu_lhb_policy FIFO

@@ -1,0 +1,110 @@
+% Artifact Appendix for SlipStream (HPCA 2027) -- paste into the camera-ready after the references.
+% Figure numbers follow the camera-ready; replace "Fig.~N" with \ref{...} labels if preferred.
+\appendix
+\section{Artifact Appendix}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Abstract}
+
+This artifact contains the code, traces, and scripts to reproduce the simulation results of SlipStream.
+SlipStream, H$^3$, HBF-naive (on-demand fetch), and ideal-HBF are implemented in Accel-Sim (GPGPU-Sim)
+interfaced with Ramulator2, which we extend with a High-Bandwidth Flash (HBF) model and a staging buffer.
+The artifact includes the modified simulators, the GPU kernel traces of seven dense LLMs (Llama-8B/70B/405B,
+Mistral-24B, Qwen2.5-32B/72B, DeepSeek-67B) and two MoE models, SlipStream's access streams for them, and scripts
+to check dependencies, build, run the simulations (locally, across machines, or with SLURM), compare every
+run against the run behind the paper, and plot the figures. The key results are Fig.~2 and Fig.~8;
+Figs.~9--14 are optional. The simulator is deterministic, so every simulation has an exact expected cycle count.
+
+\subsection{Artifact check-list (meta-information)}
+
+{\small
+\begin{itemize}
+  \item {\bf Algorithm:} SlipStream HBF prefetcher (staging streams, SSHR first-demand release, demand-paced
+        admission, consumption-aware eviction); H$^3$; HBF-naive; ideal-HBF.
+  \item {\bf Program:} Accel-Sim/GPGPU-Sim (C++) with Ramulator2 (C++20); Bash and Python scripts.
+  \item {\bf Compilation:} g++ 12.3, CMake 3.30, CUDA 12.6 headers and nvcc (no GPU needed); pinned conda environment provided.
+  \item {\bf Binary:} one simulator binary, built from the included sources.
+  \item {\bf Data set:} NVBit traces of the decode layer of seven dense LLMs (batch 64, FP16) and of two MoE
+        GEMM configurations (Qwen3-30B-A3B, Qwen3-235B-A22B; batch 8 and 64), with weight maps and access streams (22\,MB compressed).
+  \item {\bf Run-time environment:} Linux x86-64 (tested on Ubuntu 24.04).
+  \item {\bf Hardware:} multi-core server; one core and up to 13\,GB of memory per simulation.
+  \item {\bf Execution:} 133 single-threaded simulations for the key figures (68 more for the optional ones), all independent.
+  \item {\bf Metrics:} execution time (simulated cycles) normalized to ideal-HBF; stall attribution; HBF bandwidth utilization; buffer residency.
+  \item {\bf Output:} per-run cycle counts compared against the paper's runs; Figs.~2 and 8 (and 9--14) as PDF.
+  \item {\bf Experiments:} \texttt{README.md} gives every step; scripts automate them.
+  \item {\bf How much disk space required (approximately)?:} 10\,GB.
+  \item {\bf How much time is needed to prepare workflow (approximately)?:} 30 minutes (environment, 5-minute build, pilot run).
+  \item {\bf How much time is needed to complete experiments (approximately)?:} key figures: 161 core-hours,
+        about 9.5\,h on one 24-core (48-thread) server (bounded by the longest run); 78 core-hours (about 3.5\,h) without Llama-405B.
+        Optional figures: 37 more core-hours (all sets together: 9.3\,h measured).
+  \item {\bf Publicly available?:} Yes.
+  \item {\bf Code licenses (if publicly available)?:} BSD (Accel-Sim, GPGPU-Sim), MIT (Ramulator2, our scripts).
+  \item {\bf Data licenses (if publicly available)?:} CC BY 4.0.
+  \item {\bf Workflow automation framework used?:} Bash and Python scripts; optional SLURM.
+  \item {\bf Archived (provide DOI)?:} \url{https://doi.org/10.5281/zenodo.24958067}
+\end{itemize}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Description}
+
+\subsubsection{How to access}
+The artifact is archived at Zenodo (\url{https://doi.org/10.5281/zenodo.24958067}): the code archive
+and the traces archive. Instructions are in \texttt{README.md}.
+
+\subsubsection{Hardware dependencies}
+A multi-core x86-64 server. Each simulation runs on one core; most need 1--5\,GB of memory and Llama-405B runs up to 13\,GB.
+The 133 key simulations take 161 core-hours on two 12-core 2.2\,GHz Xeon Silver 4214 running about 40 simulations at once; the longest single run takes about 9\,h.
+No GPU is needed.
+
+\subsubsection{Software dependencies}
+g++ with C++20 support (tested 12.3 and 13.3), CMake $\geq$ 3.17, make, bison, flex, zlib, libGL, xz, and a CUDA
+toolkit (12.6; only nvcc and headers are used to compile GPGPU-Sim), plus Python~3 with numpy, pandas, and
+matplotlib. \texttt{env/environment.yml} creates this environment with conda or micromamba, and \texttt{check\_deps.sh} verifies it. SLURM is optional.
+
+\subsubsection{Data sets}
+Traces of one decode layer of each model, captured with NVBit and stitched into a persistent kernel for a GPU scaled to 1/8 of an A100;
+for each model, a weight map, per-sub-kernel weight-page lists, and SlipStream's per-SM staging streams.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Installation}
+Unpack the code archive, unpack the traces archive into it with \texttt{./download\_traces.sh}, create and activate the
+environment, run \texttt{./check\_deps.sh}, and build with \texttt{./build.sh}, which produces
+\texttt{bin/slipstream-sim} in about five minutes without network access. \texttt{experiments/pilot.sh}
+then runs four Llama-8B simulations (25 minutes on four cores) and prints \texttt{SETUP TESTED SUCCESSFULLY}
+if each reproduces its expected cycle count.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Experiment workflow}
+Each simulation is one row of \texttt{experiments/experiments.csv} (model, design, buffer size, HBF latency,
+expected cycles). \texttt{experiments/run\_local.sh --set key} runs the key set on one machine, longest runs
+first and within a memory budget; \texttt{--shard I/K} splits a set over $K$ machines without a scheduler, and
+\texttt{experiments/run\_slurm.sh} submits one job per simulation. \texttt{experiments/status.sh} reports
+progress, and any run can be repeated or prepared for debugging with \texttt{experiments/run\_one.sh}.
+Finally, \texttt{analysis/collect.py} parses the runs, \texttt{analysis/compare.py} compares them with the
+paper's runs, and \texttt{analysis/plot\_all.py} draws the figures.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Evaluation and expected results}
+With the provided environment, every simulation reproduces its expected cycle count exactly, so Fig.~2 and Fig.~8 match the paper:
+on-demand HBF access is 10.8$\times$ slower than ideal-HBF on average (12.8$\times$ at most);
+SlipStream reaches 92.4\% of ideal-HBF with a 40\,MB buffer and 88.8\% with 16\,MB, while H$^3$ reaches 10.6\% at 40\,MB and 43.1\% at 320\,MB.
+\texttt{analysis/compare.py} lists any run whose cycle count differs and by how much, and \texttt{analysis/plot\_all.py}
+prints each figure's headline numbers next to the paper's. \texttt{analysis/expected\_figures/} contains every figure plotted from the paper's runs.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Experiment customization}
+With limited compute, the \texttt{key-lite} set (114 simulations, 78 core-hours) reproduces Figs.~2 and 8--11 over the other six models (geomeans are compared with the paper's runs over the same models).
+The optional sets \texttt{opt12}, \texttt{opt13}, and \texttt{opt14} add Figs.~12--14 (Figs.~9--11 reuse the key runs).
+New configurations are rows of \texttt{experiments.csv}; each design's simulator flags are in \texttt{experiments/designs/}.
+
+\subsection{Notes}
+Fig.~6 (real-GPU overhead of staging warps) needs A100, H100, and Blackwell GPUs and is not part of this artifact.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Methodology}
+Submission, reviewing and badging methodology:
+\begin{itemize}
+  \item \url{https://www.acm.org/publications/policies/artifact-review-and-badging-current}
+  \item \url{https://cTuning.org/ae}
+\end{itemize}

@@ -1,0 +1,555 @@
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt	2026-02-14 19:44:58.000000000 -0500
++++ b/CMakeLists.txt	2026-03-04 13:48:00.608284612 -0500
+@@ -13,6 +13,10 @@
+ 
+ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+ 
++# Preserve runtime library paths during install
++set(CMAKE_INSTALL_RPATH_USE_LINK_RPATH TRUE)
++set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
++
+ if($ENV{ACCELSIM_CONFIG} STREQUAL "debug")
+     set(CMAKE_BUILD_TYPE Debug)
+ else()
+@@ -86,6 +90,14 @@
+ target_link_libraries(accel_sim PRIVATE cuda ptxsim gpgpusim intersim accelwattch entrypoint)
+ target_link_libraries(accel_sim PRIVATE trace-driven trace-parser)
+ 
++# Ramulator2 rpaths: ensure the final binaries can find libramulator.so and libramulator2_wrapper.so
++if(TARGET ramulator2_wrapper)
++    set_target_properties(accel-sim.out PROPERTIES
++        BUILD_RPATH "${RAMULATOR2_ROOT};${CMAKE_BINARY_DIR}/gpgpu-sim/src/gpgpu-sim"
++        INSTALL_RPATH "${RAMULATOR2_ROOT};${CMAKE_BINARY_DIR}/gpgpu-sim/src/gpgpu-sim"
++    )
++endif()
++
+ # allow failure for stubgen
+ add_custom_target(gen_pyi ALL
+     COMMAND $ENV{HOME}/.local/bin/stubgen -m accel_sim -o . || (exit 0)
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/configs/ramulator2/A100_HBM2e.yaml b/configs/ramulator2/A100_HBM2e.yaml
+--- a/configs/ramulator2/A100_HBM2e.yaml	1969-12-31 19:00:00.000000000 -0500
++++ b/configs/ramulator2/A100_HBM2e.yaml	2026-03-11 22:17:15.315360511 -0400
+@@ -0,0 +1,40 @@
++# Ramulator2 HBM2e configuration for NVIDIA A100
++# Each Ramulator2 instance models one pseudo-channel (one per memory partition).
++# A100 has 40 memory partitions, each with a 128-bit bus.
++#
++# GPGPU-Sim DRAM clock: 1512 MHz. Ramulator2 is ticked once per DRAM cycle.
++# HBM2E_A100 preset: tCK=648ps (clock=1543MHz, rate=3086MT/s).
++# All timing parameters scaled from HBM2_2Gbps to preserve real-time (ns) values.
++#
++# Bus configuration: 128-bit channel, BL=2 beats per command = 32 bytes.
++# This matches GPGPU-Sim's dram_atom_size = BL(2) x busW(16) x n_mem(1) = 32 bytes.
++
++Frontend:
++  impl: GEM5
++
++MemorySystem:
++  impl: GenericDRAM
++  clock_ratio: 1
++
++  DRAM:
++    impl: HBM2
++    org:
++      preset: HBM2e_16Gb
++    timing:
++      preset: HBM2e_A100
++
++  Controller:
++    impl: Generic
++    dual_cmd_bus: true
++    dual_cmd_bus_cap: 4
++    Scheduler:
++      impl: FRFCFS
++    RefreshManager:
++      impl: AllBank
++    RowPolicy:
++      impl: OpenRowPolicy
++      cap: 2
++    plugins:
++
++  AddrMapper:
++    impl: MOP2CLXOR
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/configs/tested-cfgs/SM80_A100_scaled8/gpgpusim.config b/configs/tested-cfgs/SM80_A100_scaled8/gpgpusim.config
+--- a/configs/tested-cfgs/SM80_A100_scaled8/gpgpusim.config	1969-12-31 19:00:00.000000000 -0500
++++ b/configs/tested-cfgs/SM80_A100_scaled8/gpgpusim.config	2026-12-06 21:34:28.410940744 -0500
+@@ -0,0 +1,201 @@
++# Scaled-down A100 config (1/8th scale)
++# 14 SMs (108/8), 5 memory controllers (40/8)
++# All per-unit parameters identical to full A100
++
++# Spin-loop collapsing for split-K GEMM traces
++-gpgpu_spinloop_collapse 2
++
++# functional simulator specification
++-gpgpu_ptx_instruction_classification 0
++-gpgpu_ptx_sim_mode 0
++-gpgpu_ptx_force_max_capability 80
++
++# Device Limits
++-gpgpu_stack_size_limit 1024
++-gpgpu_heap_size_limit 8388608
++-gpgpu_runtime_sync_depth_limit 2
++-gpgpu_runtime_pending_launch_count_limit 2048
++-gpgpu_kernel_launch_latency  2000
++-gpgpu_TB_launch_latency 0
++-gpgpu_sm_stagger_ns 500
++-gpgpu_max_concurrent_kernel 128
++
++# Compute Capability
++-gpgpu_compute_capability_major 8
++-gpgpu_compute_capability_minor 0
++
++# PTX execution-driven
++-gpgpu_ptx_convert_to_ptxplus 0
++-gpgpu_ptx_save_converted_ptxplus 0
++
++# high level architecture configuration (SCALED: 1/8th)
++-gpgpu_n_clusters 14
++-gpgpu_n_cores_per_cluster 1
++-gpgpu_n_mem 5
++-gpgpu_n_sub_partition_per_mchannel 4
++
++# clock domains
++#-gpgpu_clock_domains <Core Clock>:<Interconnect Clock>:<L2 Clock>:<DRAM Clock>
++-gpgpu_clock_domains 1410:1410:1410:1512
++
++# shader core pipeline config
++-gpgpu_shader_registers 65536
++-gpgpu_registers_per_block 65536
++-gpgpu_occupancy_sm_number 80
++
++-gpgpu_shader_core_pipeline 2048:32
++-gpgpu_shader_cta 32
++-gpgpu_simd_model 1
++
++# Pipeline widths and number of FUs
++# ID_OC_SP,ID_OC_DP,ID_OC_INT,ID_OC_SFU,ID_OC_MEM,OC_EX_SP,OC_EX_DP,OC_EX_INT,OC_EX_SFU,OC_EX_MEM,EX_WB,ID_OC_TENSOR_CORE,OC_EX_TENSOR_CORE
++-gpgpu_pipeline_widths 4,4,4,4,4,4,4,4,4,4,8,4,4
++-gpgpu_num_sp_units 4
++-gpgpu_num_sfu_units 4
++-gpgpu_num_dp_units 4
++-gpgpu_num_int_units 4
++-gpgpu_tensor_core_avail 1
++-gpgpu_num_tensor_core_units 4
++
++# Instruction latencies and initiation intervals
++# "ADD,MAX,MUL,MAD,DIV"
++# All Div operations are executed on SFU unit
++-ptx_opcode_latency_int 4,4,4,4,21
++-ptx_opcode_initiation_int 2,2,2,2,2
++-ptx_opcode_latency_fp 4,4,4,4,39
++-ptx_opcode_initiation_fp 2,2,2,2,4
++-ptx_opcode_latency_dp 6,6,6,6,330
++-ptx_opcode_initiation_dp 4,4,4,4,130
++-ptx_opcode_latency_sfu 23
++-ptx_opcode_initiation_sfu 8
++-ptx_opcode_latency_tesnor 25
++-ptx_opcode_initiation_tensor 16
++
++# sub core model: in which each scheduler has its own register file and EUs
++# i.e. schedulers are isolated
++-gpgpu_sub_core_model 1
++# disable specialized operand collectors and use generic operand collectors instead
++-gpgpu_enable_specialized_operand_collector 0
++-gpgpu_operand_collector_num_units_gen 8
++-gpgpu_operand_collector_num_in_ports_gen 8
++-gpgpu_operand_collector_num_out_ports_gen 8
++# register banks
++-gpgpu_num_reg_banks 32
++-gpgpu_reg_file_port_throughput 2
++
++# warp scheduling
++-gpgpu_num_sched_per_core 4
++-gpgpu_scheduler lrr
++# a warp scheduler issue mode
++-gpgpu_max_insn_issue_per_warp 1
++-gpgpu_dual_issue_diff_exec_units 1
++
++## L1/shared memory configuration
++# <nsets>:<bsize>:<assoc>,<rep>:<wr>:<alloc>:<wr_alloc>:<set_index_fn>,<mshr>:<N>:<merge>,<mq>:**<fifo_entry>
++# ** Optional parameter - Required when mshr_type==Texture Fifo
++# In adaptive cache, we adaptively assign the remaining shared memory to L1 cache
++# For more info, see https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#shared-memory-7-x
++-gpgpu_adaptive_cache_config 1
++-gpgpu_shmem_option 0,8,16,32,64,164
++-gpgpu_unified_l1d_size 192
++# L1 cache configuration
++-gpgpu_l1_banks 4
++-gpgpu_cache:dl1 S:4:128:64,L:T:m:L:L,A:512:64,16:0,32
++-gpgpu_l1_latency 34
++-gpgpu_gmem_skip_L1D 0
++-gpgpu_flush_l1_cache 1
++-gpgpu_n_cluster_ejection_buffer_size 32
++-gpgpu_l1_cache_write_ratio 0
++
++# shared memory  configuration
++-gpgpu_shmem_size 167936
++-gpgpu_shmem_sizeDefault 167936
++-gpgpu_shmem_per_block 49152
++-gpgpu_smem_latency 28
++# shared memory bankconflict detection
++-gpgpu_shmem_num_banks 32
++-gpgpu_shmem_limited_broadcast 0
++-gpgpu_shmem_warp_parts 1
++-gpgpu_coalesce_arch 80
++
++# L2 cache (per sub-partition — unchanged)
++-gpgpu_cache:dl2 S:128:128:16,L:B:m:L:X,A:512:4,64:0,32
++-gpgpu_cache:dl2_texture_only 0
++-gpgpu_dram_partition_queues 512:512:512:512
++-gpgpu_perf_sim_memcpy 1
++-gpgpu_memory_partition_indexing 0
++
++# 128 KB Inst.
++-gpgpu_cache:il1 N:64:128:16,L:R:f:N:L,S:2:48,4
++-gpgpu_inst_fetch_throughput 4
++# 128 KB Tex
++# Note, TEX is deprected since Volta, It is used for legacy apps only. Use L1D cache instead with .nc modifier or __ldg mehtod
++-gpgpu_tex_cache:l1 N:4:128:256,L:R:m:N:L,T:512:8,128:2
++# 64 KB Const
++-gpgpu_const_cache:l1 N:128:64:8,L:R:f:N:L,S:2:64,4
++-gpgpu_perfect_inst_const_cache 1
++
++# SM execution order (0=Fix, 1=Round-Robin, 2=Random)
++-gpgpu_simt_core_sim_order 2
++
++# interconnection
++# use built-in local xbar
++-network_mode 2
++-icnt_in_buffer_limit 2048
++-icnt_out_buffer_limit 2048
++-icnt_subnets 2
++-icnt_flit_size 40
++-icnt_arbiter_algo 2
++
++# memory partition latency config
++# scaling by 2.8x as we have 1/8 SMs
++-gpgpu_l2_rop_latency 71
++-dram_latency 68
++
++# dram sched config
++-gpgpu_dram_scheduler 1
++-gpgpu_frfcfs_dram_sched_queue_size 2048
++-gpgpu_dram_return_queue_size 2048
++
++# dram model config
++-gpgpu_n_mem_per_ctrlr 1
++-gpgpu_dram_buswidth 16
++-gpgpu_dram_burst_length 2
++-dram_data_command_freq_ratio 2
++-gpgpu_mem_address_mask 1
++-gpgpu_mem_addr_mapping dramid@6;00000000.00000000.00000000.00000000.0000RRRR.RRRRRRRR.RCCCCCCB.BBBSSSSS
++
++# Mem timing
++-gpgpu_dram_timing_opt nbk=16:CCD=1:RRD=7:RCD=22:RAS=50:RP=22:RC=72:CL=22:WL=4:CDLR=5:WR=19:nbkgrp=4:CCDL=4:RTPL=7
++-dram_dual_bus_interface 1
++
++# select lower bits for bnkgrp to increase bnkgrp parallelism
++-dram_bnk_indexing_policy 0
++-dram_bnkgrp_indexing_policy 1
++
++#-dram_seperate_write_queue_enable 1
++#-dram_write_queue_size 64:56:32
++
++# Ramulator2 integration (set to 1 to replace dram_t with Ramulator2)
++-gpgpu_use_ramulator2 1
++-gpgpu_ramulator2_config SET_BY_run_one.sh  # experiments/run_one.sh appends the absolute path of configs/ramulator2/A100_HBM2e.yaml
++
++# VA-to-PA randomized page mapping (2MB pages, randomizes which controller each page lands on)
++-gpgpu_va_to_pa 1
++-gpgpu_page_size 2097152
++-gpgpu_va_to_pa_seed 42
++-gpgpu_channel_size_mb 2048
++
++# stat collection
++-gpgpu_memlatency_stat 14
++-gpgpu_runtime_stat 500
++-enable_ptx_file_line_stats 1
++-visualizer_enabled 0
++
++# power model configs, disable it untill we create a real energy model
++-power_simulation_enabled 0
++
++# tracing functionality
++#-trace_enabled 1
++#-trace_components WARP_SCHEDULER,SCOREBOARD
++#-trace_sampling_core 0
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/configs/tested-cfgs/SM80_A100_scaled8/trace.config b/configs/tested-cfgs/SM80_A100_scaled8/trace.config
+--- a/configs/tested-cfgs/SM80_A100_scaled8/trace.config	1969-12-31 19:00:00.000000000 -0500
++++ b/configs/tested-cfgs/SM80_A100_scaled8/trace.config	2026-03-10 16:29:05.569021516 -0400
+@@ -0,0 +1,22 @@
++-trace_opcode_latency_initiation_int 2,2
++-trace_opcode_latency_initiation_sp 2,2
++-trace_opcode_latency_initiation_dp 4,4
++-trace_opcode_latency_initiation_sfu 20,8
++-trace_opcode_latency_initiation_tensor 14,6
++
++#execute branch insts on spec unit 1
++#<enabled>,<num_units>,<max_latency>,<ID_OC_SPEC>,<OC_EX_SPEC>,<NAME>
++-specialized_unit_1 1,4,4,4,4,BRA
++-trace_opcode_latency_initiation_spec_op_1 4,4
++
++#TEX unit, make fixed latency for all tex insts
++-specialized_unit_2 1,4,200,4,4,TEX
++-trace_opcode_latency_initiation_spec_op_2 200,4
++
++#tensor unit
++-specialized_unit_3 1,4,12,4,4,TENSOR
++-trace_opcode_latency_initiation_spec_op_3 12,8
++
++#UDP unit, for turing and above
++-specialized_unit_4 1,4,4,4,4,UDP
++-trace_opcode_latency_initiation_spec_op_4 4,1
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/Makefile b/Makefile
+--- a/Makefile	2026-02-14 19:44:58.000000000 -0500
++++ b/Makefile	2026-03-04 13:35:02.617811829 -0500
+@@ -44,7 +44,12 @@
+ 
+ CXXFLAGS+=-I./trace-driven -I./trace-parser -I$(GPGPUSIM_ROOT)/libcuda -I$(GPGPUSIM_ROOT)/src -I$(CUDA_INSTALL_PATH)/include -I$(BUILD_DIR)
+ 
+-LIBS+=-L$(GPGPUSIM_ROOT)/lib/$(GPGPUSIM_CONFIG)/ -lcudart -lm -lz -lGL -pthread $(BUILD_DIR)/*.o 
++RAMULATOR2_ROOT ?= $(shell realpath $(GPGPUSIM_ROOT)/../../../ramulator2 2>/dev/null)
++LIBS+=-L$(GPGPUSIM_ROOT)/lib/$(GPGPUSIM_CONFIG)/ -lcudart -lm -lz -lGL -pthread $(BUILD_DIR)/*.o \
++      -L$(RAMULATOR2_ROOT) -lramulator \
++      -L$(GPGPUSIM_ROOT)/lib/$(GPGPUSIM_CONFIG)/ -lramulator2_wrapper \
++      -Wl,-rpath,$(RAMULATOR2_ROOT) \
++      -Wl,-rpath,$(GPGPUSIM_ROOT)/lib/$(GPGPUSIM_CONFIG)/
+ 
+ all: $(BIN_DIR)/accel-sim.out
+ 
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/trace-driven/trace_driven.cc b/trace-driven/trace_driven.cc
+--- a/trace-driven/trace_driven.cc	2026-02-14 19:44:58.000000000 -0500
++++ b/trace-driven/trace_driven.cc	2026-03-30 00:11:06.061690091 -0400
+@@ -124,9 +124,18 @@
+ 
+ void trace_kernel_info_t::get_next_threadblock_traces(
+     std::vector<std::vector<inst_trace_t> *> threadblock_traces) {
++  // Skip trace blocks for CTAs not in the subset
++  if (cta_subset_enabled()) {
++    while (!cta_in_subset(m_trace_reader_cta_index)) {
++      m_parser->skip_next_threadblock_traces(
++          m_kernel_trace_info->pipeReader);
++      m_trace_reader_cta_index++;
++    }
++  }
+   m_parser->get_next_threadblock_traces(
+       threadblock_traces, m_kernel_trace_info->trace_verion,
+       m_kernel_trace_info->enable_lineinfo, m_kernel_trace_info->pipeReader);
++  m_trace_reader_cta_index++;
+ }
+ 
+ types_of_operands get_oprnd_type(op_type op, special_ops sp_op) {
+@@ -403,6 +412,9 @@
+       break;
+   }
+ 
++  // Propagate grid barrier ID from trace struct
++  m_grid_barrier_id = trace.grid_barrier_id;
++
+   return true;
+ }
+ 
+@@ -505,6 +517,89 @@
+   }
+ }
+ 
++void collapse_spin_loops(std::vector<inst_trace_t> &traces, unsigned max_iter) {
++  if (max_iter == 0 || traces.size() < 4) return;
++
++  // Pass 1: Find spin loops and record regions to remove.
++  // Each region is [erase_start, erase_end) in the original index space.
++  struct erase_region {
++    unsigned start, end;
++  };
++  std::vector<erase_region> regions;
++
++  unsigned i = 0;
++  while (i < traces.size()) {
++    bool found = false;
++    for (unsigned plen = 2; plen <= 8 && i + plen <= traces.size(); plen++) {
++      unsigned reps = 1;
++      unsigned j = i + plen;
++      while (j + plen <= traces.size()) {
++        bool match = true;
++        for (unsigned k = 0; k < plen; k++) {
++          if (traces[j + k].m_pc != traces[i + k].m_pc) {
++            match = false;
++            break;
++          }
++        }
++        if (!match) break;
++        reps++;
++        j += plen;
++      }
++
++      if (reps > max_iter) {
++        bool has_mem = false;
++        for (unsigned k = 0; k < plen; k++) {
++          const std::string &op = traces[i + k].opcode;
++          if (op.find("LDG") != std::string::npos ||
++              op.find("LDS") != std::string::npos ||
++              op.find("ATOMG") != std::string::npos) {
++            has_mem = true;
++            break;
++          }
++        }
++        if (!has_mem) continue;
++
++        unsigned keep_end = i + plen * max_iter;
++        unsigned erase_end = i + plen * reps;
++        regions.push_back({keep_end, erase_end});
++        printf("SPINLOOP_COLLAPSE: collapsed %u->%u iterations "
++               "of %u-insn loop at PC 0x%x (%u insns removed)\n",
++               reps, max_iter, plen, traces[i].m_pc,
++               (reps - max_iter) * plen);
++        i = erase_end;  // skip past the entire repeated region
++        found = true;
++        break;
++      }
++    }
++    if (!found) i++;
++  }
++
++  if (regions.empty()) return;
++
++  // Pass 2: Compact in-place using swap to avoid broken copy constructor.
++  // Move kept elements forward, swapping with elements in erase regions.
++  unsigned dst = regions[0].start;
++  unsigned src = regions[0].end;
++  unsigned region_idx = 1;
++
++  while (src < traces.size()) {
++    // Check if src is inside the next erase region
++    if (region_idx < regions.size() && src >= regions[region_idx].start) {
++      src = regions[region_idx].end;
++      region_idx++;
++      continue;
++    }
++    if (dst != src) {
++      std::swap(traces[dst], traces[src]);
++    }
++    dst++;
++    src++;
++  }
++
++  // Truncate: destroy the tail elements (safe — destructor handles memadd_info)
++  traces.resize(dst);
++}
++
+ void trace_gpgpu_sim::createSIMTCluster() {
+   m_cluster = new simt_core_cluster *[m_shader_config->n_simt_clusters];
+   for (unsigned i = 0; i < m_shader_config->n_simt_clusters; i++)
+@@ -617,6 +712,16 @@
+       static_cast<trace_kernel_info_t &>(kernel);
+   trace_kernel.get_next_threadblock_traces(threadblock_traces);
+ 
++  // Collapse spin-wait loops if configured
++  unsigned spinloop_max = m_gpu->get_config().get_spinloop_collapse();
++  if (spinloop_max > 0) {
++    for (unsigned i = start_warp; i < end_warp; ++i) {
++      trace_shd_warp_t *m_trace_warp =
++          static_cast<trace_shd_warp_t *>(m_warp[i]);
++      collapse_spin_loops(m_trace_warp->warp_traces, spinloop_max);
++    }
++  }
++
+   // set the pc from the traces and ignore the functional model
+   for (unsigned i = start_warp; i < end_warp; ++i) {
+     trace_shd_warp_t *m_trace_warp = static_cast<trace_shd_warp_t *>(m_warp[i]);
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/trace-driven/trace_driven.h b/trace-driven/trace_driven.h
+--- a/trace-driven/trace_driven.h	2026-02-14 19:44:58.000000000 -0500
++++ b/trace-driven/trace_driven.h	2026-03-12 00:34:50.680987517 -0400
+@@ -109,6 +109,7 @@
+   trace_parser *m_parser;
+   kernel_trace_t *m_kernel_trace_info;
+   bool m_was_launched;
++  unsigned m_trace_reader_cta_index = 0;  // tracks which CTA the trace reader is at
+ 
+   friend class trace_shd_warp_t;
+ };
+@@ -231,4 +232,9 @@
+ 
+ types_of_operands get_oprnd_type(op_type op, special_ops sp_op);
+ 
++// Collapse spin-wait loops in warp traces to max_iter iterations.
++// Detects repeated PC sequences containing memory instructions (LDG/LDS/ATOMG)
++// and removes excess iterations beyond max_iter.
++void collapse_spin_loops(std::vector<inst_trace_t> &traces, unsigned max_iter);
++
+ #endif
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/trace-parser/trace_parser.cc b/trace-parser/trace_parser.cc
+--- a/trace-parser/trace_parser.cc	2026-02-14 19:44:58.000000000 -0500
++++ b/trace-parser/trace_parser.cc	2026-03-30 00:10:37.532511111 -0400
+@@ -35,6 +35,7 @@
+ inst_trace_t::inst_trace_t() {
+   memadd_info = NULL;
+   imm = 0;
++  grid_barrier_id = -1;
+ }
+ 
+ inst_trace_t::~inst_trace_t() {
+@@ -366,6 +367,20 @@
+   delete trace_info;
+ }
+ 
++void trace_parser::skip_next_threadblock_traces(class PipeReader &pipeReader) {
++  std::string line;
++  bool in_tb = false;
++  while (pipeReader.readLine(line)) {
++    if (line.length() == 0) continue;
++    if (line.find("#BEGIN_TB") != std::string::npos) {
++      in_tb = true;
++    } else if (line.find("#END_TB") != std::string::npos) {
++      assert(in_tb);
++      return;
++    }
++  }
++}
++
+ void trace_parser::get_next_threadblock_traces(
+     std::vector<std::vector<inst_trace_t> *> threadblock_traces,
+     unsigned trace_version, unsigned enable_lineinfo,
+@@ -397,6 +412,17 @@
+           assert(0 &&
+                  "Parsing error: thread block start before the previous one "
+                  "finishes");
++      } else if (string1 == "#GRID_BARRIER") {
++        // Grid barrier marker from stitched persistent kernel traces.
++        // Tag the most recently parsed instruction (BAR.SYNC) with the
++        // barrier ID so the scheduler can enforce cross-SM synchronization.
++        int barrier_id = 0;
++        if (!string2.empty()) barrier_id = std::stoi(string2);
++        if (inst_count > 0 && warp_id < threadblock_traces.size()) {
++          threadblock_traces[warp_id]->at(inst_count - 1).grid_barrier_id =
++              barrier_id;
++        }
++        continue;
+       } else if (string1 == "#END_TB") {
+         assert(start_of_tb_stream_found);
+         break;  // end of TB stream
+diff -ruN '--exclude=build' '--exclude=setup' '--exclude=__pycache__' '--exclude=*.pyc' '--exclude=.nfs*' '--exclude=gpgpu-sim' '--exclude=extern' gpu-simulator/trace-parser/trace_parser.h b/trace-parser/trace_parser.h
+--- a/trace-parser/trace_parser.h	2026-02-14 19:44:58.000000000 -0500
++++ b/trace-parser/trace_parser.h	2026-03-30 00:09:51.391255337 -0400
+@@ -61,6 +61,11 @@
+ 
+   inst_memadd_info_t *memadd_info;
+ 
++  // Grid barrier ID from stitched persistent kernel traces.
++  // -1 = no grid barrier. >= 0 = barrier ID (set on the BAR.SYNC instruction
++  // that precedes a #GRID_BARRIER marker in the trace).
++  int grid_barrier_id;
++
+   bool parse_from_string(std::string trace, unsigned tracer_version,
+                          unsigned enable_lineinfo);
+ 
+@@ -149,6 +154,8 @@
+       unsigned trace_version, unsigned enable_lineinfo,
+       class PipeReader &pipeReader);
+ 
++  void skip_next_threadblock_traces(class PipeReader &pipeReader);
++
+   void kernel_finalizer(kernel_trace_t *trace_info);
+ 
+  private:

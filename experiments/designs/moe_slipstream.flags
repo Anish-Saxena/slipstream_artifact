@@ -1,0 +1,29 @@
+# moe_slipstream: MoE SlipStream: per-CTA staging streams, fused GEMM1+GEMM2 staging, SSHR 110%, shared-page priority (default queue sizes).
+# Tokens are filled in by experiments/exp.py config (called by run_one.sh) from experiments.csv and traces/<model>/.
+-gpgpu_cache:dl2 S:128:128:16,L:B:m:L:X,A:192:4,32:0,32
+-gpgpu_dram_partition_queues 64:64:64:64
+-icnt_in_buffer_limit 512
+-icnt_out_buffer_limit 512
+-gpgpu_hbf_enabled 1
+-gpgpu_hbf_latency_ns ${HBF_LAT_NS}
+-gpgpu_hbf_weight_addr_file ${WEIGHTS}
+-gpgpu_total_hbf_bw_gbps 250
+-gpgpu_channels_per_stack 5
+-gpgpu_weight_pages_file ${PAGES}
+-gpgpu_lhb_enabled 1
+-gpgpu_lhb_size_kb ${LHB_KB}
+-gpgpu_lhb_assoc 0
+-gpgpu_lhb_policy FIFO
+-gpgpu_lhb_demand_gated 0
+-gpgpu_h3_prefetch_enabled 0
+-gpgpu_tactile_enabled 1
+-gpgpu_tactile_cta_streams ${CTA_STREAMS}
+-gpgpu_tactile_pacing_enabled 1
+-gpgpu_lhb_live_evict 3
+-gpgpu_tactile_hta_weighted 1
+-gpgpu_tactile_no_cross_stage 1
+-gpgpu_tactile_icnt_backpressure 1
+-gpgpu_lhb_channel_hash 1
+-gpgpu_lhb_shared_priority 1
+-gpgpu_tactile_sshr_scale_pct 110
+-gpgpu_tactile_fuse_kernels 1

@@ -1,0 +1,25 @@
+# Build + analysis environment for the SlipStream artifact (the versions it was tested with).
+#   micromamba env create -f env/environment.yml && micromamba activate slipstream-ae
+#   (or: conda env create -f env/environment.yml && conda activate slipstream-ae)
+# The CUDA packages provide nvcc and headers that GPGPU-Sim needs to compile; no GPU or driver is needed.
+name: slipstream-ae
+channels:
+  - conda-forge
+dependencies:
+  - gcc=12.3.0
+  - gxx=12.3.0
+  - cmake=3.30.5
+  - make
+  - bison=3.8.2
+  - flex=2.6.4
+  - zlib
+  - xz
+  - libgl-devel        # libGL + GL headers; CMake's FindOpenGL needs both
+  - cuda-nvcc=12.6
+  - cuda-cudart-dev=12.6
+  - cuda-profiler-api=12.6
+  - cuda-version=12.6
+  - python=3.10
+  - numpy=1.24
+  - pandas=2.3
+  - matplotlib=3.7

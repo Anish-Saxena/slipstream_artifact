@@ -1,0 +1,342 @@
+figure,quantity,value
+2,(a) HBF-naive 5us: geomean slowdown,2.847631
+2,(a) HBF-naive 5us: max slowdown,3.284803
+2,(a) HBF-naive 10us: geomean slowdown,5.517948
+2,(a) HBF-naive 10us: max slowdown,6.493417
+2,(a) HBF-naive 20us: geomean slowdown,10.834787
+2,(a) HBF-naive 20us: max slowdown,12.752534
+2,(c) H3-40MB va L8: exec. time (x ideal),4.848369
+2,(c) H3-40MB va L8: stallfree,0.997425
+2,(c) H3-40MB va L8: access,0.265606
+2,(c) H3-40MB va L8: capacity,0.000000
+2,(c) H3-40MB va L8: order,3.585338
+2,(c) H3-40MB demand L8: exec. time (x ideal),1.167679
+2,(c) H3-40MB demand L8: stallfree,0.996672
+2,(c) H3-40MB demand L8: access,0.170717
+2,(c) H3-40MB demand L8: capacity,0.000291
+2,(c) H3-40MB demand L8: order,0.000000
+2,(c) H3-40MB va L70: exec. time (x ideal),10.224685
+2,(c) H3-40MB va L70: stallfree,1.000000
+2,(c) H3-40MB va L70: access,0.101877
+2,(c) H3-40MB va L70: capacity,0.000000
+2,(c) H3-40MB va L70: order,9.122808
+2,(c) H3-40MB demand L70: exec. time (x ideal),5.947783
+2,(c) H3-40MB demand L70: stallfree,1.000000
+2,(c) H3-40MB demand L70: access,0.096230
+2,(c) H3-40MB demand L70: capacity,4.851553
+2,(c) H3-40MB demand L70: order,0.000000
+2,(d) H3 va 40MB: geomean exec. time,9.447943
+2,(d) H3 va 80MB: geomean exec. time,7.614849
+2,(d) H3 va 160MB: geomean exec. time,4.943465
+2,(d) H3 va 320MB: geomean exec. time,2.322461
+2,(d) H3 demand 40MB: geomean exec. time,3.050452
+2,(d) H3 demand 80MB: geomean exec. time,2.650616
+2,(d) H3 demand 160MB: geomean exec. time,1.871559
+2,(d) H3 demand 320MB: geomean exec. time,1.477736
+8,HBF-naive: geomean perf,0.092295
+8,HBF-naive: L8 perf,0.143283
+8,HBF-naive: M24 perf,0.083181
+8,HBF-naive: Q32 perf,0.078416
+8,HBF-naive: D67 perf,0.087977
+8,HBF-naive: L70 perf,0.090251
+8,HBF-naive: Q72 perf,0.090352
+8,HBF-naive: L405 perf,0.085090
+8,H3 40 MB: geomean perf,0.105843
+8,H3 40 MB: L8 perf,0.206255
+8,H3 40 MB: M24 perf,0.094572
+8,H3 40 MB: Q32 perf,0.094812
+8,H3 40 MB: D67 perf,0.097688
+8,H3 40 MB: L70 perf,0.097803
+8,H3 40 MB: Q72 perf,0.096516
+8,H3 40 MB: L405 perf,0.087261
+8,H3 160 MB: geomean perf,0.202287
+8,H3 160 MB: L8 perf,0.680969
+8,H3 160 MB: M24 perf,0.186936
+8,H3 160 MB: Q32 perf,0.233553
+8,H3 160 MB: D67 perf,0.199198
+8,H3 160 MB: L70 perf,0.159487
+8,H3 160 MB: Q72 perf,0.153616
+8,H3 160 MB: L405 perf,0.095527
+8,H3 320 MB: geomean perf,0.430578
+8,H3 320 MB: L8 perf,0.680969
+8,H3 320 MB: M24 perf,0.577652
+8,H3 320 MB: Q32 perf,0.549979
+8,H3 320 MB: D67 perf,0.620940
+8,H3 320 MB: L70 perf,0.430303
+8,H3 320 MB: Q72 perf,0.412585
+8,H3 320 MB: L405 perf,0.115049
+8,SlipStream 40 MB: geomean perf,0.924081
+8,SlipStream 40 MB: L8 perf,0.810385
+8,SlipStream 40 MB: M24 perf,0.854456
+8,SlipStream 40 MB: Q32 perf,0.780220
+8,SlipStream 40 MB: D67 perf,0.957269
+8,SlipStream 40 MB: L70 perf,1.071470
+8,SlipStream 40 MB: Q72 perf,1.069594
+8,SlipStream 40 MB: L405 perf,0.970821
+8,SlipStream 16 MB: geomean perf,0.887534
+8,SlipStream 16 MB: L8 perf,0.762290
+8,SlipStream 16 MB: M24 perf,0.815414
+8,SlipStream 16 MB: Q32 perf,0.740643
+8,SlipStream 16 MB: D67 perf,0.890508
+8,SlipStream 16 MB: L70 perf,1.027294
+8,SlipStream 16 MB: Q72 perf,1.025763
+8,SlipStream 16 MB: L405 perf,1.004168
+8,sweep SlipStream 7.81MB: geomean perf,0.813757
+8,sweep SlipStream 11.72MB: geomean perf,0.861233
+8,sweep SlipStream 15.62MB: geomean perf,0.887534
+8,sweep SlipStream 19.53MB: geomean perf,0.903930
+8,sweep SlipStream 23.44MB: geomean perf,0.917623
+8,sweep SlipStream 31.25MB: geomean perf,0.936369
+8,sweep SlipStream 43.75MB: geomean perf,0.924081
+8,sweep H3 40.00MB: geomean perf,0.105843
+8,sweep H3 80.00MB: geomean perf,0.131322
+8,sweep H3 160.00MB: geomean perf,0.202287
+8,sweep H3 320.00MB: geomean perf,0.430578
+9,L8 H3-40MB (VA order): stallfree %,20.572376
+9,L8 H3-40MB (VA order): access %,5.478255
+9,L8 H3-40MB (VA order): order %,73.949369
+9,L8 H3-40MB (VA order): capacity %,0.000000
+9,L8 H3-40MB (demand order): stallfree %,85.354907
+9,L8 H3-40MB (demand order): access %,14.620192
+9,L8 H3-40MB (demand order): order %,0.000000
+9,L8 H3-40MB (demand order): capacity %,0.024900
+9,L8 SlipStream 40 MB: stallfree %,80.866605
+9,L8 SlipStream 40 MB: access %,19.133395
+9,L8 SlipStream 40 MB: order %,0.000000
+9,L8 SlipStream 40 MB: capacity %,0.000000
+9,L8 SlipStream 16 MB: stallfree %,76.135830
+9,L8 SlipStream 16 MB: access %,23.864170
+9,L8 SlipStream 16 MB: order %,0.000000
+9,L8 SlipStream 16 MB: capacity %,0.000000
+9,M24 H3-40MB (VA order): stallfree %,9.457237
+9,M24 H3-40MB (VA order): access %,1.752724
+9,M24 H3-40MB (VA order): order %,88.790039
+9,M24 H3-40MB (VA order): capacity %,0.000000
+9,M24 H3-40MB (demand order): stallfree %,15.656696
+9,M24 H3-40MB (demand order): access %,2.545176
+9,M24 H3-40MB (demand order): order %,0.000000
+9,M24 H3-40MB (demand order): capacity %,81.798128
+9,M24 SlipStream 40 MB: stallfree %,84.612351
+9,M24 SlipStream 40 MB: access %,15.387649
+9,M24 SlipStream 40 MB: order %,0.000000
+9,M24 SlipStream 40 MB: capacity %,0.000000
+9,M24 SlipStream 16 MB: stallfree %,81.541437
+9,M24 SlipStream 16 MB: access %,18.458563
+9,M24 SlipStream 16 MB: order %,0.000000
+9,M24 SlipStream 16 MB: capacity %,0.000000
+9,Q32 H3-40MB (VA order): stallfree %,9.481177
+9,Q32 H3-40MB (VA order): access %,2.182003
+9,Q32 H3-40MB (VA order): order %,88.336820
+9,Q32 H3-40MB (VA order): capacity %,0.000000
+9,Q32 H3-40MB (demand order): stallfree %,82.600280
+9,Q32 H3-40MB (demand order): access %,17.399720
+9,Q32 H3-40MB (demand order): order %,0.000000
+9,Q32 H3-40MB (demand order): capacity %,0.000000
+9,Q32 SlipStream 40 MB: stallfree %,78.021982
+9,Q32 SlipStream 40 MB: access %,21.978018
+9,Q32 SlipStream 40 MB: order %,0.000000
+9,Q32 SlipStream 40 MB: capacity %,0.000000
+9,Q32 SlipStream 16 MB: stallfree %,74.064349
+9,Q32 SlipStream 16 MB: access %,25.935651
+9,Q32 SlipStream 16 MB: order %,0.000000
+9,Q32 SlipStream 16 MB: capacity %,0.000000
+9,D67 H3-40MB (VA order): stallfree %,9.768761
+9,D67 H3-40MB (VA order): access %,1.412130
+9,D67 H3-40MB (VA order): order %,88.819109
+9,D67 H3-40MB (VA order): capacity %,0.000000
+9,D67 H3-40MB (demand order): stallfree %,88.808485
+9,D67 H3-40MB (demand order): access %,11.188549
+9,D67 H3-40MB (demand order): order %,0.000000
+9,D67 H3-40MB (demand order): capacity %,0.002967
+9,D67 SlipStream 40 MB: stallfree %,93.037168
+9,D67 SlipStream 40 MB: access %,6.962832
+9,D67 SlipStream 40 MB: order %,0.000000
+9,D67 SlipStream 40 MB: capacity %,0.000000
+9,D67 SlipStream 16 MB: stallfree %,89.050767
+9,D67 SlipStream 16 MB: access %,10.949233
+9,D67 SlipStream 16 MB: order %,0.000000
+9,D67 SlipStream 16 MB: capacity %,0.000000
+9,L70 H3-40MB (VA order): stallfree %,9.780253
+9,L70 H3-40MB (VA order): access %,0.996383
+9,L70 H3-40MB (VA order): order %,89.223364
+9,L70 H3-40MB (VA order): capacity %,0.000000
+9,L70 H3-40MB (demand order): stallfree %,16.812987
+9,L70 H3-40MB (demand order): access %,1.617909
+9,L70 H3-40MB (demand order): order %,0.000000
+9,L70 H3-40MB (demand order): capacity %,81.569105
+9,L70 SlipStream 40 MB: stallfree %,94.556939
+9,L70 SlipStream 40 MB: access %,5.443061
+9,L70 SlipStream 40 MB: order %,0.000000
+9,L70 SlipStream 40 MB: capacity %,0.000000
+9,L70 SlipStream 16 MB: stallfree %,92.127916
+9,L70 SlipStream 16 MB: access %,7.872084
+9,L70 SlipStream 16 MB: order %,0.000000
+9,L70 SlipStream 16 MB: capacity %,0.000000
+9,Q72 H3-40MB (VA order): stallfree %,9.651582
+9,Q72 H3-40MB (VA order): access %,0.993254
+9,Q72 H3-40MB (VA order): order %,89.355164
+9,Q72 H3-40MB (VA order): capacity %,0.000000
+9,Q72 H3-40MB (demand order): stallfree %,16.640732
+9,Q72 H3-40MB (demand order): access %,1.494043
+9,Q72 H3-40MB (demand order): order %,0.000000
+9,Q72 H3-40MB (demand order): capacity %,81.865225
+9,Q72 SlipStream 40 MB: stallfree %,94.486553
+9,Q72 SlipStream 40 MB: access %,5.513447
+9,Q72 SlipStream 40 MB: order %,0.000000
+9,Q72 SlipStream 40 MB: capacity %,0.000000
+9,Q72 SlipStream 16 MB: stallfree %,92.759238
+9,Q72 SlipStream 16 MB: access %,7.240762
+9,Q72 SlipStream 16 MB: order %,0.000000
+9,Q72 SlipStream 16 MB: capacity %,0.000000
+9,L405 H3-40MB (VA order): stallfree %,8.726102
+9,L405 H3-40MB (VA order): access %,0.306276
+9,L405 H3-40MB (VA order): order %,90.967622
+9,L405 H3-40MB (VA order): capacity %,0.000000
+9,L405 H3-40MB (demand order): stallfree %,14.784996
+9,L405 H3-40MB (demand order): access %,0.426304
+9,L405 H3-40MB (demand order): order %,0.000000
+9,L405 H3-40MB (demand order): capacity %,84.788700
+9,L405 SlipStream 40 MB: stallfree %,95.483371
+9,L405 SlipStream 40 MB: access %,4.516629
+9,L405 SlipStream 40 MB: order %,0.000000
+9,L405 SlipStream 40 MB: capacity %,0.000000
+9,L405 SlipStream 16 MB: stallfree %,93.849415
+9,L405 SlipStream 16 MB: access %,6.150585
+9,L405 SlipStream 16 MB: order %,0.000000
+9,L405 SlipStream 16 MB: capacity %,0.000000
+10,Ideal-HBF reference: L8 HBF BW util,0.672338
+10,Ideal-HBF reference: M24 HBF BW util,0.770558
+10,Ideal-HBF reference: Q32 HBF BW util,0.839830
+10,Ideal-HBF reference: D67 HBF BW util,0.759823
+10,Ideal-HBF reference: L70 HBF BW util,0.667214
+10,Ideal-HBF reference: Q72 HBF BW util,0.679717
+10,Ideal-HBF reference: L405 HBF BW util,0.836039
+10,H3 40 MB: L8 HBF BW util,0.123125
+10,H3 40 MB: M24 HBF BW util,0.080854
+10,H3 40 MB: Q32 HBF BW util,0.089576
+10,H3 40 MB: D67 HBF BW util,0.085324
+10,H3 40 MB: L70 HBF BW util,0.073096
+10,H3 40 MB: Q72 HBF BW util,0.073274
+10,H3 40 MB: L405 HBF BW util,0.075304
+10,SlipStream 40 MB: L8 HBF BW util,0.491669
+10,SlipStream 40 MB: M24 HBF BW util,0.658408
+10,SlipStream 40 MB: Q32 HBF BW util,0.655252
+10,SlipStream 40 MB: D67 HBF BW util,0.727355
+10,SlipStream 40 MB: L70 HBF BW util,0.714900
+10,SlipStream 40 MB: Q72 HBF BW util,0.727021
+10,SlipStream 40 MB: L405 HBF BW util,0.811644
+10,SlipStream 16 MB: L8 HBF BW util,0.452189
+10,SlipStream 16 MB: M24 HBF BW util,0.628324
+10,SlipStream 16 MB: Q32 HBF BW util,0.622015
+10,SlipStream 16 MB: D67 HBF BW util,0.676628
+10,SlipStream 16 MB: L70 HBF BW util,0.685425
+10,SlipStream 16 MB: Q72 HBF BW util,0.697229
+10,SlipStream 16 MB: L405 HBF BW util,0.839524
+11,L8: need_avg (us),1.561773
+11,L8: need_p95 (us),3.564539
+11,L8: need_max (us),7.385106
+11,L8: held_avg (us),24.710317
+11,L8: held_p95 (us),59.523810
+11,L8: held_max (us),237.537698
+11,M24: need_avg (us),1.556738
+11,M24: need_p95 (us),3.968085
+11,M24: need_max (us),7.931206
+11,M24: held_avg (us),12.777116
+11,M24: held_p95 (us),38.359788
+11,M24: held_max (us),63.886243
+11,Q32: need_avg (us),1.214610
+11,Q32: need_p95 (us),3.367376
+11,Q32: need_max (us),13.734043
+11,Q32: held_avg (us),12.897487
+11,Q32: held_p95 (us),37.037037
+11,Q32: held_max (us),71.891534
+11,D67: need_avg (us),1.048652
+11,D67: need_p95 (us),2.424113
+11,D67: need_max (us),6.785106
+11,D67: held_avg (us),11.939153
+11,D67: held_p95 (us),36.375661
+11,D67: held_max (us),45.895503
+11,L70: need_avg (us),1.287092
+11,L70: need_p95 (us),3.034043
+11,L70: need_max (us),8.129078
+11,L70: held_avg (us),11.837302
+11,L70: held_p95 (us),33.730159
+11,L70: held_max (us),52.093915
+11,Q72: need_avg (us),1.657234
+11,Q72: need_p95 (us),3.428369
+11,Q72: need_max (us),10.663121
+11,Q72: held_avg (us),11.623677
+11,Q72: held_p95 (us),33.068783
+11,Q72: held_max (us),45.548280
+11,L405: need_avg (us),1.268369
+11,L405: need_p95 (us),2.186525
+11,L405: need_max (us),10.523404
+11,L405: held_avg (us),9.809524
+11,L405: held_p95 (us),11.904762
+11,L405: held_max (us),44.463624
+12,H3-40MB: 40MB geomean perf,0.105843
+12,H3-40MB + SlipStream-SW: 40MB geomean perf,0.327820
+12,+SSHR staging (FIFO buffer): 40MB geomean perf,0.881382
+12,+SSHR staging (FIFO buffer): 16MB geomean perf,0.230670
+12,+demand-paced admit: 40MB geomean perf,0.924081
+12,+demand-paced admit: 16MB geomean perf,0.736726
+12,+consume-aware evict (SlipStream): 40MB geomean perf,0.924081
+12,+consume-aware evict (SlipStream): 16MB geomean perf,0.887534
+13,SlipStream 40MB @5us: geomean perf,1.037714
+13,SlipStream 40MB @5us: L8 perf,0.989138
+13,SlipStream 40MB @5us: M24 perf,0.968970
+13,SlipStream 40MB @5us: Q32 perf,0.905013
+13,SlipStream 40MB @5us: D67 perf,1.070328
+13,SlipStream 40MB @5us: L70 perf,1.175202
+13,SlipStream 40MB @5us: Q72 perf,1.177910
+13,SlipStream 40MB @5us: L405 perf,1.008275
+13,SlipStream 16MB @5us: geomean perf,1.037714
+13,SlipStream 16MB @5us: L8 perf,0.989138
+13,SlipStream 16MB @5us: M24 perf,0.968970
+13,SlipStream 16MB @5us: Q32 perf,0.905013
+13,SlipStream 16MB @5us: D67 perf,1.070328
+13,SlipStream 16MB @5us: L70 perf,1.175202
+13,SlipStream 16MB @5us: Q72 perf,1.177910
+13,SlipStream 16MB @5us: L405 perf,1.008275
+13,SlipStream 40MB @10us: geomean perf,1.007081
+13,SlipStream 40MB @10us: L8 perf,0.926230
+13,SlipStream 40MB @10us: M24 perf,0.928453
+13,SlipStream 40MB @10us: Q32 perf,0.868007
+13,SlipStream 40MB @10us: D67 perf,1.034003
+13,SlipStream 40MB @10us: L70 perf,1.152477
+13,SlipStream 40MB @10us: Q72 perf,1.160345
+13,SlipStream 40MB @10us: L405 perf,1.017906
+13,SlipStream 16MB @10us: geomean perf,1.011812
+13,SlipStream 16MB @10us: L8 perf,0.935104
+13,SlipStream 16MB @10us: M24 perf,0.934878
+13,SlipStream 16MB @10us: Q32 perf,0.869615
+13,SlipStream 16MB @10us: D67 perf,1.038180
+13,SlipStream 16MB @10us: L70 perf,1.153241
+13,SlipStream 16MB @10us: Q72 perf,1.160284
+13,SlipStream 16MB @10us: L405 perf,1.028017
+13,SlipStream 40MB @20us: geomean perf,0.924081
+13,SlipStream 40MB @20us: L8 perf,0.810385
+13,SlipStream 40MB @20us: M24 perf,0.854456
+13,SlipStream 40MB @20us: Q32 perf,0.780220
+13,SlipStream 40MB @20us: D67 perf,0.957269
+13,SlipStream 40MB @20us: L70 perf,1.071470
+13,SlipStream 40MB @20us: Q72 perf,1.069594
+13,SlipStream 40MB @20us: L405 perf,0.970821
+13,SlipStream 16MB @20us: geomean perf,0.887534
+13,SlipStream 16MB @20us: L8 perf,0.762290
+13,SlipStream 16MB @20us: M24 perf,0.815414
+13,SlipStream 16MB @20us: Q32 perf,0.740643
+13,SlipStream 16MB @20us: D67 perf,0.890508
+13,SlipStream 16MB @20us: L70 perf,1.027294
+13,SlipStream 16MB @20us: Q72 perf,1.025763
+13,SlipStream 16MB @20us: L405 perf,1.004168
+14,MoE ss40: geomean perf,0.911653
+14,MoE ss40: q30_trt_b8 perf,0.837383
+14,MoE ss40: q30_trt_b64 perf,0.916252
+14,MoE ss40: q235_trt_b8 perf,0.927555
+14,MoE ss40: q235_trt_b64 perf,0.970598
+14,MoE ss16: geomean perf,0.873010
+14,MoE ss16: q30_trt_b8 perf,0.766290
+14,MoE ss16: q30_trt_b64 perf,0.879766
+14,MoE ss16: q235_trt_b8 perf,0.896342
+14,MoE ss16: q235_trt_b64 perf,0.961263

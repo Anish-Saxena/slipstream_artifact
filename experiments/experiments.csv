@@ -1,0 +1,204 @@
+id,sets,figures,model,design,buffer_mb,lhb_kb,hbf_latency_ns,extra_flags,expected_cycles,provenance,est_hours,est_mem_gb
+hbm.llama8b,gate pilot,-,llama8b,hbm,,,,,753436,keg:eval_s43_base_8b_0731,0.12,2
+hbm.llama70b,gate,-,llama70b,hbm,,,,,1947429,keg:eval_s43_base_70b_0731,0.32,5
+ideal.llama8b,gate key key-lite pilot,"2,8,9,10,11,12,13",llama8b,ideal,,999999,20000,,722254,PACE:eval_s48_idealrec_8b_1002,0.12,2
+ideal.mistral24b,key key-lite,"2,8,9,10,11,12,13",mistral24b,ideal,,999999,20000,,1063991,PACE:eval_s48_idealrec_mistral24b_1002,0.22,3
+ideal.qwen25_32b,key key-lite,"2,8,9,10,11,12,13",qwen25_32b,ideal,,999999,20000,,857737,PACE:eval_s48_idealrec_qwen25_32b_1002,0.18,3
+ideal.deepseek67b,key key-lite,"2,8,9,10,11,12,13",deepseek67b,ideal,,999999,20000,,1317084,PACE:eval_s48_idealrec_deepseek67b_1002,0.25,4
+ideal.llama70b,key key-lite,"2,8,9,10,11,12,13",llama70b,ideal,,999999,20000,,1868841,PACE:eval_s48_idealrec_70b_1002,0.38,5
+ideal.qwen25_72b,key key-lite,"2,8,9,10,11,12,13",qwen25_72b,ideal,,999999,20000,,1882899,PACE:eval_s48_idealrec_qwen25_72b_1002,0.36,5
+ideal.llama405b,key,"2,8,9,10,11,12,13",llama405b,ideal,,999999,20000,,5556829,PACE:eval_s48_idealrec_llama405b_1002,1.49,15
+naive.llama8b.20us,key key-lite,"2a,8",llama8b,naive,,4,20000,,5040767,recorded value (run output not retained),0.72,2
+naive.llama8b.10us,key key-lite,2a,llama8b,naive,,4,10000,,2675758,recorded value (run output not retained),0.47,2
+naive.llama8b.5us,key key-lite,2a,llama8b,naive,,4,5000,,1505463,recorded value (run output not retained),0.28,2
+naive.mistral24b.20us,key key-lite,"2a,8",mistral24b,naive,,4,20000,,12791302,PACE:eval_s34_amat_mistral24b_0724,1.73,3
+naive.mistral24b.10us,key key-lite,2a,mistral24b,naive,,4,10000,,6474128,PACE:eval_s38lat_mistral24b_naive10us_0729,0.94,3
+naive.mistral24b.5us,key key-lite,2a,mistral24b,naive,,4,5000,,3310041,PACE:eval_s38lat_mistral24b_naive5us_0729,0.53,3
+naive.qwen25_32b.20us,key key-lite,"2a,8",qwen25_32b,naive,,4,20000,,10938320,PACE:eval_s34_amat_qwen25_32b_0724,1.51,3
+naive.qwen25_32b.10us,key key-lite,2a,qwen25_32b,naive,,4,10000,,5569644,PACE:eval_s38lat_qwen25_32b_naive10us_0729,0.80,3
+naive.qwen25_32b.5us,key key-lite,2a,qwen25_32b,naive,,4,5000,,2817497,PACE:eval_s38lat_qwen25_32b_naive5us_0729,0.48,3
+naive.deepseek67b.20us,key key-lite,"2a,8",deepseek67b,naive,,4,20000,,14970713,PACE:eval_s34_amat_deepseek67b_0724,1.98,4
+naive.deepseek67b.10us,key key-lite,2a,deepseek67b,naive,,4,10000,,7553616,PACE:eval_s38lat_deepseek67b_naive10us_0729,1.08,4
+naive.deepseek67b.5us,key key-lite,2a,deepseek67b,naive,,4,5000,,3825529,PACE:eval_s38lat_deepseek67b_naive5us_0729,0.61,4
+naive.llama70b.20us,key key-lite,"2a,8",llama70b,naive,,4,20000,,20707251,recorded value (run output not retained),2.99,5
+naive.llama70b.10us,key key-lite,2a,llama70b,naive,,4,10000,,10441186,recorded value (run output not retained),1.52,5
+naive.llama70b.5us,key key-lite,2a,llama70b,naive,,4,5000,,5338516,recorded value (run output not retained),0.96,5
+naive.qwen25_72b.20us,key key-lite,"2a,8",qwen25_72b,naive,,4,20000,,20839706,PACE:eval_s34_amat_qwen25_72b_0724,3.04,5
+naive.qwen25_72b.10us,key key-lite,2a,qwen25_72b,naive,,4,10000,,10521192,PACE:eval_s38lat_qwen25_72b_naive10us_0729,1.48,5
+naive.qwen25_72b.5us,key key-lite,2a,qwen25_72b,naive,,4,5000,,5361886,PACE:eval_s38lat_qwen25_72b_naive5us_0729,0.85,5
+naive.llama405b.20us,key,"2a,8",llama405b,naive,,4,20000,,65304932,PACE:eval_s39_llama405b_naive_amat_0730,9.23,15
+naive.llama405b.10us,key,2a,llama405b,naive,,4,10000,,33024783,PACE:eval_s38lat_llama405b_naive10us_0729,5.13,15
+naive.llama405b.5us,key,2a,llama405b,naive,,4,5000,,16765294,PACE:eval_s38lat_llama405b_naive5us_0729,2.88,15
+h3va.llama8b.40mb,gate key key-lite pilot,"2c,2d,8",llama8b,h3_va,40,5120,20000,,3501754,PACE:eval_s39_8b_h3sw40_0730,0.41,2
+h3va.llama8b.80mb,key key-lite,"2d,8",llama8b,h3_va,80,10240,20000,,1561836,PACE:eval_s39_8b_h3sw80_0730,0.25,2
+h3va.llama8b.160mb,key key-lite,"2d,8",llama8b,h3_va,160,20480,20000,,1060627,PACE:eval_s37_8b_h3sw160_0728,0.22,2
+h3va.llama8b.320mb,key key-lite,"2d,8",llama8b,h3_va,320,40960,20000,,1060627,PACE:eval_s39_8b_h3sw320_0730,0.22,2
+h3va.mistral24b.40mb,key key-lite,"2c,2d,8",mistral24b,h3_va,40,5120,20000,,11250548,PACE:eval_s39_mistral24b_h3sw40_0730,1.75,3
+h3va.mistral24b.80mb,key key-lite,"2d,8",mistral24b,h3_va,80,10240,20000,,10382264,PACE:eval_s39_mistral24b_h3sw80_0730,1.60,3
+h3va.mistral24b.160mb,key key-lite,"2d,8",mistral24b,h3_va,160,20480,20000,,5691730,PACE:eval_s39_mistral24b_h3sw160_0730,0.82,3
+h3va.mistral24b.320mb,key key-lite,"2d,8",mistral24b,h3_va,320,40960,20000,,1841925,PACE:eval_s39_mistral24b_h3sw320_0730,0.32,3
+h3va.qwen25_32b.40mb,key key-lite,"2c,2d,8",qwen25_32b,h3_va,40,5120,20000,,9046735,PACE:eval_s39_qwen25_32b_h3sw40_0730,1.30,3
+h3va.qwen25_32b.80mb,key key-lite,"2d,8",qwen25_32b,h3_va,80,10240,20000,,7890733,PACE:eval_s39_qwen25_32b_h3sw80_0730,1.13,3
+h3va.qwen25_32b.160mb,key key-lite,"2d,8",qwen25_32b,h3_va,160,20480,20000,,3672555,PACE:eval_s39_qwen25_32b_h3sw160_0730,0.54,3
+h3va.qwen25_32b.320mb,key key-lite,"2d,8",qwen25_32b,h3_va,320,40960,20000,,1559581,PACE:eval_s39_qwen25_32b_h3sw320_0730,0.27,3
+h3va.deepseek67b.40mb,key key-lite,"2c,2d,8",deepseek67b,h3_va,40,5120,20000,,13482611,PACE:eval_s39_deepseek67b_h3sw40_0730,1.83,4
+h3va.deepseek67b.80mb,key key-lite,"2d,8",deepseek67b,h3_va,80,10240,20000,,11157499,PACE:eval_s39_deepseek67b_h3sw80_0730,1.54,4
+h3va.deepseek67b.160mb,key key-lite,"2d,8",deepseek67b,h3_va,160,20480,20000,,6611948,PACE:eval_s39_deepseek67b_h3sw160_0730,0.93,4
+h3va.deepseek67b.320mb,key key-lite,"2d,8",deepseek67b,h3_va,320,40960,20000,,2121112,PACE:eval_s39_deepseek67b_h3sw320_0730,0.37,4
+h3va.llama70b.40mb,key key-lite,"2c,2d,8",llama70b,h3_va,40,5120,20000,,19108310,PACE:eval_s39_70b_h3sw40_0730,2.93,5
+h3va.llama70b.80mb,key key-lite,"2d,8",llama70b,h3_va,80,10240,20000,,16386270,PACE:eval_s39_70b_h3sw80_0730,2.43,5
+h3va.llama70b.160mb,key key-lite,"2d,8",llama70b,h3_va,160,20480,20000,,11717805,PACE:eval_s37_70b_h3sw160_0728,1.65,5
+h3va.llama70b.320mb,key key-lite,"2d,8",llama70b,h3_va,320,40960,20000,,4343082,PACE:eval_s39_70b_h3sw320_0730,0.67,5
+h3va.qwen25_72b.40mb,key key-lite,"2c,2d,8",qwen25_72b,h3_va,40,5120,20000,,19508709,PACE:eval_s39_qwen25_72b_h3sw40_0730,2.77,5
+h3va.qwen25_72b.80mb,key key-lite,"2d,8",qwen25_72b,h3_va,80,10240,20000,,17207619,PACE:eval_s39_qwen25_72b_h3sw80_0730,2.47,5
+h3va.qwen25_72b.160mb,key key-lite,"2d,8",qwen25_72b,h3_va,160,20480,20000,,12257197,PACE:eval_s39_qwen25_72b_h3sw160_0730,1.77,5
+h3va.qwen25_72b.320mb,key key-lite,"2d,8",qwen25_72b,h3_va,320,40960,20000,,4563664,PACE:eval_s39_qwen25_72b_h3sw320_0730,0.73,5
+h3va.llama405b.40mb,key,"2c,2d,8",llama405b,h3_va,40,5120,20000,,63680539,PACE:eval_s39_llama405b_h3sw40_0730,8.90,15
+h3va.llama405b.80mb,key,"2d,8",llama405b,h3_va,80,10240,20000,,62609247,PACE:eval_s39_llama405b_h3sw80_0730,8.58,15
+h3va.llama405b.160mb,key,"2d,8",llama405b,h3_va,160,20480,20000,,58170095,PACE:eval_s37_405b_h3sw160_0728,8.02,15
+h3va.llama405b.320mb,key,"2d,8",llama405b,h3_va,320,40960,20000,,48299554,PACE:eval_s39_llama405b_h3sw320_0730,6.85,15
+h3dem.llama8b.40mb,key key-lite,"2c,2d",llama8b,h3_demand,40,5120,20000,,843361,PACE:eval_s37_8b_h3od40_0728,0.19,2
+h3dem.llama8b.80mb,key key-lite,2d,llama8b,h3_demand,80,10240,20000,,859904,PACE:eval_s38_8b_h3od80_0729,0.17,2
+h3dem.llama8b.160mb,key key-lite,2d,llama8b,h3_demand,160,20480,20000,,859904,PACE:eval_s37_8b_h3od160_0728,0.19,2
+h3dem.llama8b.320mb,key key-lite,2d,llama8b,h3_demand,320,40960,20000,,859904,PACE:eval_s37_8b_h3od320_0728,0.19,2
+h3dem.mistral24b.40mb,key key-lite,"2c,2d",mistral24b,h3_demand,40,5120,20000,,6795757,PACE:eval_s38_mistral24b_h3od40_0729,1.01,3
+h3dem.mistral24b.80mb,key key-lite,2d,mistral24b,h3_demand,80,10240,20000,,4578307,PACE:eval_s38_mistral24b_h3od80_0729,0.70,3
+h3dem.mistral24b.160mb,key key-lite,2d,mistral24b,h3_demand,160,20480,20000,,2026507,PACE:eval_s38_mistral24b_h3od160_0729,0.36,3
+h3dem.mistral24b.320mb,key key-lite,2d,mistral24b,h3_demand,320,40960,20000,,1487954,PACE:eval_s38_mistral24b_h3od320_0729,0.28,3
+h3dem.qwen25_32b.40mb,key key-lite,"2c,2d",qwen25_32b,h3_demand,40,5120,20000,,1038419,PACE:eval_s38_qwen25_32b_h3od40_0729,0.24,3
+h3dem.qwen25_32b.80mb,key key-lite,2d,qwen25_32b,h3_demand,80,10240,20000,,1038803,PACE:eval_s38_qwen25_32b_h3od80_0729,0.21,3
+h3dem.qwen25_32b.160mb,key key-lite,2d,qwen25_32b,h3_demand,160,20480,20000,,1038803,PACE:eval_s38_qwen25_32b_h3od160_0729,0.21,3
+h3dem.qwen25_32b.320mb,key key-lite,2d,qwen25_32b,h3_demand,320,40960,20000,,1038803,PACE:eval_s38_qwen25_32b_h3od320_0729,0.22,3
+h3dem.deepseek67b.40mb,key key-lite,"2c,2d",deepseek67b,h3_demand,40,5120,20000,,1483061,PACE:eval_s38_deepseek67b_h3od40_0729,0.30,4
+h3dem.deepseek67b.80mb,key key-lite,2d,deepseek67b,h3_demand,80,10240,20000,,1492494,PACE:eval_s38_deepseek67b_h3od80_0729,0.28,4
+h3dem.deepseek67b.160mb,key key-lite,2d,deepseek67b,h3_demand,160,20480,20000,,1492494,PACE:eval_s38_deepseek67b_h3od160_0729,0.29,4
+h3dem.deepseek67b.320mb,key key-lite,2d,deepseek67b,h3_demand,320,40960,20000,,1492494,PACE:eval_s38_deepseek67b_h3od320_0729,0.33,4
+h3dem.llama70b.40mb,key key-lite,"2c,2d",llama70b,h3_demand,40,5120,20000,,11115461,PACE:eval_s37_70b_h3od40_0728,1.64,5
+h3dem.llama70b.80mb,key key-lite,2d,llama70b,h3_demand,80,10240,20000,,8225920,PACE:eval_s38_70b_h3od80_0729,1.26,5
+h3dem.llama70b.160mb,key key-lite,2d,llama70b,h3_demand,160,20480,20000,,3843155,PACE:eval_s37_70b_h3od160_0728,0.68,5
+h3dem.llama70b.320mb,key key-lite,2d,llama70b,h3_demand,320,40960,20000,,2224867,PACE:eval_s37_70b_h3od320_0728,0.48,5
+h3dem.qwen25_72b.40mb,key key-lite,"2c,2d",qwen25_72b,h3_demand,40,5120,20000,,11315001,PACE:eval_s38_qwen25_72b_h3od40_0729,1.63,5
+h3dem.qwen25_72b.80mb,key key-lite,2d,qwen25_72b,h3_demand,80,10240,20000,,8675147,PACE:eval_s38_qwen25_72b_h3od80_0729,1.30,5
+h3dem.qwen25_72b.160mb,key key-lite,2d,qwen25_72b,h3_demand,160,20480,20000,,4000641,PACE:eval_s38_qwen25_72b_h3od160_0729,0.70,5
+h3dem.qwen25_72b.320mb,key key-lite,2d,qwen25_72b,h3_demand,320,40960,20000,,2254286,PACE:eval_s38_qwen25_72b_h3od320_0729,0.48,5
+h3dem.llama405b.40mb,key,"2c,2d",llama405b,h3_demand,40,5120,20000,,37584244,PACE:eval_s37_405b_h3od40_0728,6.10,15
+h3dem.llama405b.80mb,key,2d,llama405b,h3_demand,80,10240,20000,,35825137,keg:eval_s38_llama405b_h3od80_0729,5.84,15
+h3dem.llama405b.160mb,key,2d,llama405b,h3_demand,160,20480,20000,,32868942,PACE:eval_s37_405b_h3od160_0729,5.47,15
+h3dem.llama405b.320mb,key,2d,llama405b,h3_demand,320,40960,20000,,26254399,PACE:eval_s37_405b_h3od320_0729,4.81,15
+ss.llama8b.8mb,key key-lite,8,llama8b,slipstream,8,1000,20000,,1089294,PACE:eval_s41_bufsw_8b_8mb_0731,0.19,2
+ss.llama8b.12mb,key key-lite,8,llama8b,slipstream,12,1500,20000,,984333,PACE:eval_s41_bufsw_8b_12mb_0731,0.19,2
+ss.llama8b.16mb,key key-lite,8,llama8b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,947479,PACE:eval_s39_wnc_tacts_8b_0730,0.17,2
+ss.llama8b.20mb,key key-lite,8,llama8b,slipstream,20,2500,20000,,919160,PACE:eval_s41_bufsw_8b_20mb_0731,0.17,2
+ss.llama8b.24mb,key key-lite,8,llama8b,slipstream,24,3000,20000,,897885,PACE:eval_s41_bufsw_8b_24mb_0731,0.18,2
+ss.llama8b.32mb,key key-lite,8,llama8b,slipstream,32,4000,20000,,879670,PACE:eval_s41_bufsw_8b_32mb_0731,0.17,2
+ss.llama8b.40mb,gate key key-lite pilot,8,llama8b,slipstream,40,5600,20000,,891248,PACE:eval_s40b_sw40mb_8b_20us_0730,0.13,2
+ss.mistral24b.8mb,key key-lite,8,mistral24b,slipstream,8,1000,20000,,1434390,PACE:eval_s41_bufsw_mistral24b_8mb_0731,0.29,3
+ss.mistral24b.12mb,key key-lite,8,mistral24b,slipstream,12,1500,20000,,1338860,PACE:eval_s41_bufsw_mistral24b_12mb_0731,0.25,3
+ss.mistral24b.16mb,key key-lite,8,mistral24b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,1304847,PACE:eval_s39_wnc_tacts_mistral24b_0730,0.26,3
+ss.mistral24b.20mb,key key-lite,8,mistral24b,slipstream,20,2500,20000,,1272516,PACE:eval_s41_bufsw_mistral24b_20mb_0731,0.30,3
+ss.mistral24b.24mb,key key-lite,8,mistral24b,slipstream,24,3000,20000,,1238766,PACE:eval_s41_bufsw_mistral24b_24mb_0731,0.24,3
+ss.mistral24b.32mb,key key-lite,8,mistral24b,slipstream,32,4000,20000,,1225258,PACE:eval_s41_bufsw_mistral24b_32mb_0731,0.28,3
+ss.mistral24b.40mb,key key-lite,8,mistral24b,slipstream,40,5600,20000,,1245226,PACE:eval_s40b_sw40mb_mistral24b_20us_0730,0.26,3
+ss.qwen25_32b.8mb,key key-lite,8,qwen25_32b,slipstream,8,1000,20000,,1323292,PACE:eval_s41_bufsw_qwen25_32b_8mb_0731,0.24,3
+ss.qwen25_32b.12mb,key key-lite,8,qwen25_32b,slipstream,12,1500,20000,,1201785,PACE:eval_s41_bufsw_qwen25_32b_12mb_0731,0.20,3
+ss.qwen25_32b.16mb,key key-lite,8,qwen25_32b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,1158097,PACE:eval_s39_wnc_tacts_qwen25_32b_0730,0.24,3
+ss.qwen25_32b.20mb,key key-lite,8,qwen25_32b,slipstream,20,2500,20000,,1142763,PACE:eval_s41_bufsw_qwen25_32b_20mb_0731,0.19,3
+ss.qwen25_32b.24mb,key key-lite,8,qwen25_32b,slipstream,24,3000,20000,,1128679,PACE:eval_s41_bufsw_qwen25_32b_24mb_0731,0.24,3
+ss.qwen25_32b.32mb,key key-lite,8,qwen25_32b,slipstream,32,4000,20000,,1098692,PACE:eval_s41_bufsw_qwen25_32b_32mb_0731,0.20,3
+ss.qwen25_32b.40mb,key key-lite,8,qwen25_32b,slipstream,40,5600,20000,,1099353,PACE:eval_s40b_sw40mb_qwen25_32b_20us_0730,0.23,3
+ss.deepseek67b.8mb,key key-lite,8,deepseek67b,slipstream,8,1000,20000,,1605211,PACE:eval_s41_bufsw_deepseek67b_8mb_0731,0.32,4
+ss.deepseek67b.12mb,key key-lite,8,deepseek67b,slipstream,12,1500,20000,,1530096,PACE:eval_s41_bufsw_deepseek67b_12mb_0731,0.29,4
+ss.deepseek67b.16mb,key key-lite,8,deepseek67b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,1479026,PACE:eval_s39_wnc_tacts_deepseek67b_0730,0.29,4
+ss.deepseek67b.20mb,key key-lite,8,deepseek67b,slipstream,20,2500,20000,,1439957,PACE:eval_s41_bufsw_deepseek67b_20mb_0731,0.31,4
+ss.deepseek67b.24mb,key key-lite,8,deepseek67b,slipstream,24,3000,20000,,1416765,PACE:eval_s41_bufsw_deepseek67b_24mb_0731,0.31,4
+ss.deepseek67b.32mb,key key-lite,8,deepseek67b,slipstream,32,4000,20000,,1376372,PACE:eval_s41_bufsw_deepseek67b_32mb_0731,0.32,4
+ss.deepseek67b.40mb,key key-lite,8,deepseek67b,slipstream,40,5600,20000,,1375877,PACE:eval_s40b_sw40mb_deepseek67b_20us_0730,0.31,4
+ss.llama70b.8mb,key key-lite,8,llama70b,slipstream,8,1000,20000,,1939960,PACE:eval_s41_bufsw_70b_8mb_0731,0.37,5
+ss.llama70b.12mb,key key-lite,8,llama70b,slipstream,12,1500,20000,,1871663,PACE:eval_s41_bufsw_70b_12mb_0731,0.37,5
+ss.llama70b.16mb,key key-lite,8,llama70b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,1819188,PACE:eval_s39_wnc_tacts_70b_0730,0.37,5
+ss.llama70b.20mb,key key-lite,8,llama70b,slipstream,20,2500,20000,,1782011,PACE:eval_s41_bufsw_70b_20mb_0731,0.35,5
+ss.llama70b.24mb,key key-lite,8,llama70b,slipstream,24,3000,20000,,1759277,PACE:eval_s41_bufsw_70b_24mb_0731,0.40,5
+ss.llama70b.32mb,key key-lite,8,llama70b,slipstream,32,4000,20000,,1721939,PACE:eval_s41_bufsw_70b_32mb_0731,0.36,5
+ss.llama70b.40mb,key key-lite,8,llama70b,slipstream,40,5600,20000,,1744184,PACE:eval_s40b_sw40mb_70b_20us_0730,0.38,5
+ss.qwen25_72b.8mb,key key-lite,8,qwen25_72b,slipstream,8,1000,20000,,1949303,PACE:eval_s41_bufsw_qwen25_72b_8mb_0731,0.38,5
+ss.qwen25_72b.12mb,key key-lite,8,qwen25_72b,slipstream,12,1500,20000,,1880819,PACE:eval_s41_bufsw_qwen25_72b_12mb_0731,0.40,5
+ss.qwen25_72b.16mb,key key-lite,8,qwen25_72b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,1835608,PACE:eval_s39_wnc_tacts_qwen25_72b_0730,0.39,5
+ss.qwen25_72b.20mb,key key-lite,8,qwen25_72b,slipstream,20,2500,20000,,1813160,PACE:eval_s41_bufsw_qwen25_72b_20mb_0731,0.37,5
+ss.qwen25_72b.24mb,key key-lite,8,qwen25_72b,slipstream,24,3000,20000,,1779493,PACE:eval_s41_bufsw_qwen25_72b_24mb_0731,0.37,5
+ss.qwen25_72b.32mb,key key-lite,8,qwen25_72b,slipstream,32,4000,20000,,1746241,PACE:eval_s41_bufsw_qwen25_72b_32mb_0731,0.36,5
+ss.qwen25_72b.40mb,key key-lite,8,qwen25_72b,slipstream,40,5600,20000,,1760387,PACE:eval_s40b_sw40mb_qwen25_72b_20us_0730,0.37,5
+ss.llama405b.8mb,key,8,llama405b,slipstream,8,1000,20000,,5723830,PACE:eval_s41_bufsw_llama405b_8mb_0731,1.58,15
+ss.llama405b.12mb,key,8,llama405b,slipstream,12,1500,20000,,5662131,PACE:eval_s41_bufsw_llama405b_12mb_0731,1.60,15
+ss.llama405b.16mb,key,8,llama405b,slipstream,16,2000,20000,-gpgpu_tactile_page_interval_dump 1,5533766,PACE:eval_s41_bufsw_llama405b_16mb_0731,1.38,15
+ss.llama405b.20mb,key,8,llama405b,slipstream,20,2500,20000,,5535679,PACE:eval_s41_bufsw_llama405b_20mb_0731,1.34,15
+ss.llama405b.24mb,key,8,llama405b,slipstream,24,3000,20000,,5564987,PACE:eval_s41_bufsw_llama405b_24mb_0731,1.36,15
+ss.llama405b.32mb,key,8,llama405b,slipstream,32,4000,20000,,5487968,PACE:eval_s41_bufsw_llama405b_32mb_0731,1.42,15
+ss.llama405b.40mb,key,8,llama405b,slipstream,40,5600,20000,,5723848,PACE:eval_s40b_sw40mb_llama405b_20us_0730,1.41,15
+abl2.llama8b.16mb,opt12,12,llama8b,abl_sshr_fifo,16,2000,20000,,1287780,PACE:eval_s42_r2_fifonc_8b_500p_0731,0.18,2
+abl2.llama8b.40mb,opt12,12,llama8b,abl_sshr_fifo,40,5600,20000,,891520,PACE:eval_s39_nocross_8b_20us_dup_0730,0.16,2
+abl2.mistral24b.16mb,opt12,12,mistral24b,abl_sshr_fifo,16,2000,20000,,6171171,PACE:eval_s42_r2_fifonc_mistral24b_500p_0731,0.71,3
+abl2.mistral24b.40mb,opt12,12,mistral24b,abl_sshr_fifo,40,5600,20000,,1354109,PACE:eval_s39_nocross_24b_0730,0.27,3
+abl2.qwen25_32b.16mb,opt12,12,qwen25_32b,abl_sshr_fifo,16,2000,20000,,1642942,PACE:eval_s42_r2_fifonc_qwen25_32b_500p_0731,0.28,3
+abl2.qwen25_32b.40mb,opt12,12,qwen25_32b,abl_sshr_fifo,40,5600,20000,,1101830,PACE:eval_s39_nocross_32b_0730,0.21,3
+abl2.deepseek67b.16mb,opt12,12,deepseek67b,abl_sshr_fifo,16,2000,20000,-gpgpu_tactile_icnt_backpressure 1,7549455,PACE:eval_s45_r2_fifonc_deepseek67b_500p_bp_0731,1.05,4
+abl2.deepseek67b.40mb,opt12,12,deepseek67b,abl_sshr_fifo,40,5600,20000,,1376290,PACE:eval_s39_nocross_67b_0730,0.28,4
+abl2.llama70b.16mb,opt12,12,llama70b,abl_sshr_fifo,16,2000,20000,-gpgpu_tactile_icnt_backpressure 1,11856626,PACE:eval_s45_r2_fifonc_70b_500p_bp_0731,1.55,5
+abl2.llama70b.40mb,opt12,12,llama70b,abl_sshr_fifo,40,5600,20000,,1994152,PACE:eval_s39_nocross_70b_0730,0.42,5
+abl2.qwen25_72b.16mb,opt12,12,qwen25_72b,abl_sshr_fifo,16,2000,20000,-gpgpu_tactile_icnt_backpressure 1,12345407,PACE:eval_s45_r2_fifonc_qwen25_72b_500p_bp_0731,1.64,5
+abl2.qwen25_72b.40mb,opt12,12,qwen25_72b,abl_sshr_fifo,40,5600,20000,,1989150,PACE:eval_s39_nocross_72b_0730,0.42,5
+abl2.llama405b.16mb,opt12,12,llama405b,abl_sshr_fifo,16,2000,20000,-gpgpu_tactile_icnt_backpressure 1,33858273,PACE:eval_s45_r2_fifonc_llama405b_500p_bp_0731,4.82,15
+abl2.llama405b.40mb,opt12,12,llama405b,abl_sshr_fifo,40,5600,20000,,5657676,PACE:eval_s39_nocross_405b_0730,1.55,15
+abl3.llama8b.16mb,opt12,12,llama8b,abl_paced_admit,16,2000,20000,,947479,PACE:eval_s42_r3_winwnc_8b_500p_0731,0.17,2
+abl3.llama8b.40mb,opt12,12,llama8b,abl_paced_admit,40,5600,20000,,891248,PACE:eval_s42_r3_winwnc_8b_1400p_0731,0.16,2
+abl3.mistral24b.16mb,opt12,12,mistral24b,abl_paced_admit,16,2000,20000,,1304847,PACE:eval_s42_r3_winwnc_mistral24b_500p_0731,0.25,3
+abl3.mistral24b.40mb,opt12,12,mistral24b,abl_paced_admit,40,5600,20000,,1245226,PACE:eval_s42_r3_winwnc_mistral24b_1400p_0731,0.25,3
+abl3.qwen25_32b.16mb,opt12,12,qwen25_32b,abl_paced_admit,16,2000,20000,,1158097,PACE:eval_s42_r3_winwnc_qwen25_32b_500p_0731,0.21,3
+abl3.qwen25_32b.40mb,opt12,12,qwen25_32b,abl_paced_admit,40,5600,20000,,1099353,PACE:eval_s42_r3_winwnc_qwen25_32b_1400p_0731,0.22,3
+abl3.deepseek67b.16mb,opt12,12,deepseek67b,abl_paced_admit,16,2000,20000,,1479026,PACE:eval_s42_r3_winwnc_deepseek67b_500p_0731,0.27,4
+abl3.deepseek67b.40mb,opt12,12,deepseek67b,abl_paced_admit,40,5600,20000,,1375877,PACE:eval_s42_r3_winwnc_deepseek67b_1400p_0731,0.27,4
+abl3.llama70b.16mb,opt12,12,llama70b,abl_paced_admit,16,2000,20000,,1819188,PACE:eval_s42_r3_winwnc_70b_500p_0731,0.40,5
+abl3.llama70b.40mb,opt12,12,llama70b,abl_paced_admit,40,5600,20000,,1744184,PACE:eval_s42_r3_winwnc_70b_1400p_0731,0.40,5
+abl3.qwen25_72b.16mb,opt12,12,qwen25_72b,abl_paced_admit,16,2000,20000,,1835608,PACE:eval_s42_r3_winwnc_qwen25_72b_500p_0731,0.42,5
+abl3.qwen25_72b.40mb,opt12,12,qwen25_72b,abl_paced_admit,40,5600,20000,,1760387,PACE:eval_s42_r3_winwnc_qwen25_72b_1400p_0731,0.46,5
+abl3.llama405b.16mb,opt12,12,llama405b,abl_paced_admit,16,2000,20000,-gpgpu_tactile_icnt_backpressure 1,20378599,PACE:eval_s45_r3_winwnc_llama405b_500p_bp_0731,2.28,15
+abl3.llama405b.40mb,opt12,12,llama405b,abl_paced_admit,40,5600,20000,,5723848,PACE:eval_s42_r3_winwnc_llama405b_1400p_0731,1.56,15
+sslat.llama8b.16mb.10us,opt13,13,llama8b,slipstream_lat,16,2000,10000,,772378,PACE:eval_s46b_htalat16_8b_10us_0801,0.16,2
+sslat.llama8b.16mb.5us,opt13,13,llama8b,slipstream_lat,16,2000,5000,,730185,PACE:eval_s46b_htalat16_8b_5us_0801,0.18,2
+sslat.llama8b.40mb.10us,opt13,13,llama8b,slipstream_lat,40,5600,10000,,779778,PACE:eval_s46_htalat_8b_10us_0801,0.16,2
+sslat.llama8b.40mb.5us,opt13,13,llama8b,slipstream_lat,40,5600,5000,,730185,PACE:eval_s46_htalat_8b_5us_0801,0.14,2
+sslat.mistral24b.16mb.10us,opt13,13,mistral24b,slipstream_lat,16,2000,10000,,1138107,PACE:eval_s46b_htalat16_mistral24b_10us_0801,0.25,3
+sslat.mistral24b.16mb.5us,opt13,13,mistral24b,slipstream_lat,16,2000,5000,,1098064,PACE:eval_s46b_htalat16_mistral24b_5us_0801,0.24,3
+sslat.mistral24b.40mb.10us,opt13,13,mistral24b,slipstream_lat,40,5600,10000,,1145983,PACE:eval_s46_htalat_mistral24b_10us_0801,0.24,3
+sslat.mistral24b.40mb.5us,opt13,13,mistral24b,slipstream_lat,40,5600,5000,,1098064,PACE:eval_s46_htalat_mistral24b_5us_0801,0.24,3
+sslat.qwen25_32b.16mb.10us,opt13,13,qwen25_32b,slipstream_lat,16,2000,10000,,986341,PACE:eval_s46b_htalat16_qwen25_32b_10us_0801,0.22,3
+sslat.qwen25_32b.16mb.5us,opt13,13,qwen25_32b,slipstream_lat,16,2000,5000,,947762,PACE:eval_s46b_htalat16_qwen25_32b_5us_0801,0.19,3
+sslat.qwen25_32b.40mb.10us,opt13,13,qwen25_32b,slipstream_lat,40,5600,10000,,988168,PACE:eval_s46_htalat_qwen25_32b_10us_0801,0.20,3
+sslat.qwen25_32b.40mb.5us,opt13,13,qwen25_32b,slipstream_lat,40,5600,5000,,947762,PACE:eval_s46_htalat_qwen25_32b_5us_0801,0.20,3
+sslat.deepseek67b.16mb.10us,opt13,13,deepseek67b,slipstream_lat,16,2000,10000,,1268647,PACE:eval_s46b_htalat16_deepseek67b_10us_0801,0.27,4
+sslat.deepseek67b.16mb.5us,opt13,13,deepseek67b,slipstream_lat,16,2000,5000,,1230542,PACE:eval_s46b_htalat16_deepseek67b_5us_0801,0.26,4
+sslat.deepseek67b.40mb.10us,opt13,13,deepseek67b,slipstream_lat,40,5600,10000,,1273772,PACE:eval_s46_htalat_deepseek67b_10us_0801,0.26,4
+sslat.deepseek67b.40mb.5us,opt13,13,deepseek67b,slipstream_lat,40,5600,5000,,1230542,PACE:eval_s46_htalat_deepseek67b_5us_0801,0.27,4
+sslat.llama70b.16mb.10us,opt13,13,llama70b,slipstream_lat,16,2000,10000,,1620512,PACE:eval_s46b_htalat16_70b_10us_0801,0.36,5
+sslat.llama70b.16mb.5us,opt13,13,llama70b,slipstream_lat,16,2000,5000,,1590230,PACE:eval_s46b_htalat16_70b_5us_0801,0.37,5
+sslat.llama70b.40mb.10us,opt13,13,llama70b,slipstream_lat,40,5600,10000,,1621586,PACE:eval_s46_htalat_70b_10us_0801,0.46,5
+sslat.llama70b.40mb.5us,opt13,13,llama70b,slipstream_lat,40,5600,5000,,1590230,PACE:eval_s46_htalat_70b_5us_0801,0.32,5
+sslat.qwen25_72b.16mb.10us,opt13,13,qwen25_72b,slipstream_lat,16,2000,10000,,1622792,PACE:eval_s46b_htalat16_qwen25_72b_10us_0801,0.34,5
+sslat.qwen25_72b.16mb.5us,opt13,13,qwen25_72b,slipstream_lat,16,2000,5000,,1598508,PACE:eval_s46b_htalat16_qwen25_72b_5us_0801,0.34,5
+sslat.qwen25_72b.40mb.10us,opt13,13,qwen25_72b,slipstream_lat,40,5600,10000,,1622706,PACE:eval_s46_htalat_qwen25_72b_10us_0801,0.36,5
+sslat.qwen25_72b.40mb.5us,opt13,13,qwen25_72b,slipstream_lat,40,5600,5000,,1598508,PACE:eval_s46_htalat_qwen25_72b_5us_0801,0.33,5
+sslat.llama405b.16mb.10us,opt13,13,llama405b,slipstream_lat,16,2000,10000,,5405384,PACE:eval_s46b_htalat16_llama405b_10us_0801,1.46,15
+sslat.llama405b.16mb.5us,opt13,13,llama405b,slipstream_lat,16,2000,5000,,5511225,PACE:eval_s46b_htalat16_llama405b_5us_0801,1.51,15
+sslat.llama405b.40mb.10us,opt13,13,llama405b,slipstream_lat,40,5600,10000,,5459079,PACE:eval_s46_htalat_llama405b_10us_0801,1.60,15
+sslat.llama405b.40mb.5us,opt13,13,llama405b,slipstream_lat,40,5600,5000,,5511225,PACE:eval_s46_htalat_llama405b_5us_0801,1.67,15
+moe.q235_trt_b64.ideal,opt14,14,moe/q235_trt_b64,moe_ideal,,999999,20000,,2566604,keg:eval_s54_q235_trt_b64_ideal_s123x110f_1005,0.51,5
+moe.q235_trt_b8.ideal,opt14,14,moe/q235_trt_b8,moe_ideal,,999999,20000,,901585,keg:eval_s54_q235_trt_b8_ideal_s123x110f_1005,0.19,2
+moe.q30_trt_b64.ideal,opt14,14,moe/q30_trt_b64,moe_ideal,,999999,20000,,651437,keg:eval_s54_q30_trt_b64_ideal_s123x110f_1005,0.17,2
+moe.q30_trt_b8.ideal,opt14,14,moe/q30_trt_b8,moe_ideal,,999999,20000,,244180,keg:eval_s54_q30_trt_b8_ideal_s123x110f_1005,0.05,1
+moe.q235_trt_b64.ss16,opt14,14,moe/q235_trt_b64,moe_slipstream,,2000,20000,,2670032,keg:eval_s54_q235_trt_b64_ss16_s123x110f2_1005,0.66,5
+moe.q235_trt_b64.ss40,opt14,14,moe/q235_trt_b64,moe_slipstream,,5600,20000,,2644352,keg:eval_s54_q235_trt_b64_ss40_s123x110f2_1005,0.64,5
+moe.q235_trt_b8.ss16,opt14,14,moe/q235_trt_b8,moe_slipstream,,2000,20000,,1005849,keg:eval_s54_q235_trt_b8_ss16_s123x110f2_1005,0.25,2
+moe.q235_trt_b8.ss40,opt14,14,moe/q235_trt_b8,moe_slipstream,,5600,20000,,972002,keg:eval_s54_q235_trt_b8_ss40_s123x110f2_1005,0.26,2
+moe.q30_trt_b64.ss16,opt14,14,moe/q30_trt_b64,moe_slipstream,,2000,20000,,740466,keg:eval_s54_q30_trt_b64_ss16_s123x110f2_1005,0.17,2
+moe.q30_trt_b64.ss40,opt14,14,moe/q30_trt_b64,moe_slipstream,,5600,20000,,710980,keg:eval_s54_q30_trt_b64_ss40_s123x110f2_1005,0.14,2
+moe.q30_trt_b8.ss16,opt14,14,moe/q30_trt_b8,moe_slipstream,,2000,20000,,318652,keg:eval_s54_q30_trt_b8_ss16_s123x110f2_1005,0.05,1
+moe.q30_trt_b8.ss40,opt14,14,moe/q30_trt_b8,moe_slipstream,,5600,20000,,291599,keg:eval_s54_q30_trt_b8_ss40_s123x110f2_1005,0.05,1

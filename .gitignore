@@ -1,0 +1,18 @@
+# downloaded inputs (Zenodo: ./download_traces.sh) and everything created by building/running
+/traces/
+/slipstream-ae-traces.tar.xz
+/bin/
+/build_logs/
+/runs/
+/results/
+/figures/
+/sim/.cuda_shim/
+/sim/ramulator2/build/
+/sim/ramulator2/libramulator.so
+/sim/accel-sim-framework/gpu-simulator/build/
+/sim/accel-sim-framework/gpu-simulator/gpgpu-sim/setup
+/sim/accel-sim-framework/compile_commands.json
+__pycache__/
+*.pyc
+*.log
+nohup.out

@@ -1,0 +1,1096 @@
+diff --git a/src/addr_mapper/impl/linear_mappers.cpp b/src/addr_mapper/impl/linear_mappers.cpp
+index 3792f08..1aac68a 100644
+--- a/src/addr_mapper/impl/linear_mappers.cpp
++++ b/src/addr_mapper/impl/linear_mappers.cpp
+@@ -92,6 +92,66 @@ class RoBaRaCoCh final : public LinearMapperBase, public Implementation {
+     }
+ };
+ 
++class MOP16CLXOR final : public LinearMapperBase, public Implementation {
++  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, MOP16CLXOR, "MOP16CLXOR", "Applies a MOP16CLXOR mapping to the address.");
++
++  public:
++    void init() override { };
++
++    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
++      LinearMapperBase::setup(frontend, memory_system);
++    }
++
++    void apply(Request& req) override {
++      req.addr_vec.resize(m_num_levels, -1);
++      Addr_t addr = req.addr >> m_tx_offset;
++      req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, 4);
++      for (int lvl = 0 ; lvl < m_row_bits_idx ; lvl++)
++          req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
++      req.addr_vec[m_col_bits_idx] += slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]-4) << 4;
++      req.addr_vec[m_row_bits_idx] = (int) addr;
++
++      int row_xor_index = 0; 
++      for (int lvl = 0 ; lvl < m_col_bits_idx ; lvl++){
++        if (m_addr_bits[lvl] > 0){
++          int mask = (req.addr_vec[m_col_bits_idx] >> row_xor_index) & ((1<<m_addr_bits[lvl])-1);
++          req.addr_vec[lvl] = req.addr_vec[lvl] xor mask;
++          row_xor_index += m_addr_bits[lvl];
++        }
++      }
++    }
++};
++
++class MOP8CLXOR final : public LinearMapperBase, public Implementation {
++  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, MOP8CLXOR, "MOP8CLXOR", "Applies a MOP8CLXOR mapping to the address.");
++
++  public:
++    void init() override { };
++
++    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
++      LinearMapperBase::setup(frontend, memory_system);
++    }
++
++    void apply(Request& req) override {
++      req.addr_vec.resize(m_num_levels, -1);
++      Addr_t addr = req.addr >> m_tx_offset;
++      req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, 3);
++      for (int lvl = 0 ; lvl < m_row_bits_idx ; lvl++)
++          req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
++      req.addr_vec[m_col_bits_idx] += slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]-3) << 3;
++      req.addr_vec[m_row_bits_idx] = (int) addr;
++
++      int row_xor_index = 0; 
++      for (int lvl = 0 ; lvl < m_col_bits_idx ; lvl++){
++        if (m_addr_bits[lvl] > 0){
++          int mask = (req.addr_vec[m_col_bits_idx] >> row_xor_index) & ((1<<m_addr_bits[lvl])-1);
++          req.addr_vec[lvl] = req.addr_vec[lvl] xor mask;
++          row_xor_index += m_addr_bits[lvl];
++        }
++      }
++    }
++};
++
+ 
+ class MOP4CLXOR final : public LinearMapperBase, public Implementation {
+   RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, MOP4CLXOR, "MOP4CLXOR", "Applies a MOP4CLXOR mapping to the address.");
+@@ -123,4 +183,37 @@ class MOP4CLXOR final : public LinearMapperBase, public Implementation {
+     }
+ };
+ 
++
++class MOP2CLXOR final : public LinearMapperBase, public Implementation {
++  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, MOP2CLXOR, "MOP2CLXOR", "MOP mapping with 2 cache lines per row, XOR bank bits with column.");
++
++  public:
++    void init() override { };
++
++    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
++      LinearMapperBase::setup(frontend, memory_system);
++    }
++
++    void apply(Request& req) override {
++      req.addr_vec.resize(m_num_levels, -1);
++      Addr_t addr = req.addr >> m_tx_offset;
++      // 1 bit for intra-row column (2 cache lines per row)
++      req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, 1);
++      for (int lvl = 0 ; lvl < m_row_bits_idx ; lvl++)
++          req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
++      req.addr_vec[m_col_bits_idx] += slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]-1) << 1;
++      req.addr_vec[m_row_bits_idx] = (int) addr;
++
++      int row_xor_index = 0;
++      for (int lvl = 0 ; lvl < m_col_bits_idx ; lvl++){
++        if (m_addr_bits[lvl] > 0){
++          int mask = (req.addr_vec[m_col_bits_idx] >> row_xor_index) & ((1<<m_addr_bits[lvl])-1);
++          req.addr_vec[lvl] = req.addr_vec[lvl] xor mask;
++          row_xor_index += m_addr_bits[lvl];
++        }
++      }
++    }
++};
++
++
+ }   // namespace Ramulator
+\ No newline at end of file
+diff --git a/src/base/request.h b/src/base/request.h
+index 528831b..a63d9f8 100644
+--- a/src/base/request.h
++++ b/src/base/request.h
+@@ -46,7 +46,7 @@ struct Request {
+ 
+ struct ReqBuffer {
+   std::list<Request> buffer;
+-  size_t max_size = 32;
++  size_t max_size = 512;
+ 
+ 
+   using iterator = std::list<Request>::iterator;
+diff --git a/src/dram/impl/HBM2.cpp b/src/dram/impl/HBM2.cpp
+index cfee169..4329e57 100644
+--- a/src/dram/impl/HBM2.cpp
++++ b/src/dram/impl/HBM2.cpp
+@@ -12,19 +12,24 @@ class HBM2 : public IDRAM, public Implementation {
+       {"HBM2_2Gb",   {2<<10,  128,  {1, 2,  4,  2, 1<<14, 1<<6}}},
+       {"HBM2_4Gb",   {4<<10,  128,  {1, 2,  4,  4, 1<<14, 1<<6}}},
+       {"HBM2_8Gb",   {8<<10,  128,  {1, 2,  4,  4, 1<<15, 1<<6}}},
++      {"HBM2e_16Gb",   {16<<10,  128,  {1, 2,  8,  4, 1<<15, 1<<6}}},
+     };
+ 
+     inline static const std::map<std::string, std::vector<int>> timing_presets = {
+       //   name       rate   nBL  nCL  nRCDRD  nRCDWR  nRP  nRAS  nRC  nWR  nRTPS  nRTPL  nCWL  nCCDS  nCCDL  nRRDS  nRRDL  nWTRS  nWTRL  nRTW  nFAW  nRFC  nRFCSB  nREFI  nREFISB  nRREFD  tCK_ps
+       {"HBM2_2Gbps",  {2000,   4,   7,    7,      7,     7,   17,  19,   8,    2,     3,    2,    1,      2,     2,     3,     3,     4,    3,    15,   -1,   160,   3900,     -1,      8,   1000}},
+-      // TODO: Find more sources on HBM2 timings...
++      //   name       rate   nBL  nCL  nRCDRD  nRCDWR  nRP  nRAS  nRC  nWR  nRTPS  nRTPL  nCWL  nCCDS  nCCDL  nRRDS  nRRDL  nWTRS  nWTRL  nRTW  nFAW  nRFC  nRFCSB  nREFI  nREFISB  nRREFD  tCK_ps
++      // HBM2E_A100: HBM2_2Gbps timings scaled from tCK=1000ps to tCK=648ps (clock=1543MHz, rate=3086MT/s)
++      // All cycle counts multiplied by 1000/648 and ceiling-rounded to preserve real-time (ns) values.
++      // nBL=2: 2 beats x 128-bit bus = 32 bytes per command (matches GPGPU-Sim dram_atom_size).
++      {"HBM2e_A100",  {3086,   2,  11,   11,     11,    11,   27,  30,  13,    4,     5,    4,    1,      4,     4,     5,     5,     7,    5,    24,   -1,   247,   6019,     -1,     13,    648}},
+     };
+ 
+ 
+   /************************************************
+    *                Organization
+    ***********************************************/   
+-    const int m_internal_prefetch_size = 2;
++    const int m_internal_prefetch_size = 4;
+ 
+     inline static constexpr ImplDef m_levels = {
+       "channel", "pseudochannel", "bankgroup", "bank", "row", "column",    
+@@ -66,12 +71,13 @@ class HBM2 : public IDRAM, public Implementation {
+     );
+ 
+     inline static constexpr ImplDef m_requests = {
+-      "read", "write", "all-bank-refresh", "per-bank-refresh"
++      "read", "write", "all-bank-refresh", "per-bank-refresh", "open-row", "close-row"
+     };
+ 
+     inline static const ImplLUT m_request_translations = LUT (
+       m_requests, m_commands, {
+         {"read", "RD"}, {"write", "WR"}, {"all-bank-refresh", "REFab"}, {"per-bank-refresh", "REFsb"},
++        {"open-row", "ACT"}, {"close-row", "PRE"},
+       }
+     );
+ 
+diff --git a/src/dram_controller/CMakeLists.txt b/src/dram_controller/CMakeLists.txt
+index 9349fe5..d81f6db 100644
+--- a/src/dram_controller/CMakeLists.txt
++++ b/src/dram_controller/CMakeLists.txt
+@@ -19,6 +19,7 @@ target_sources(
+   impl/scheduler/blocking_scheduler.cpp
+   impl/scheduler/generic_scheduler.cpp
+   impl/scheduler/bliss_scheduler.cpp
++  impl/scheduler/bliss_generic_scheduler.cpp
+   impl/scheduler/prac_scheduler.cpp
+ 
+   impl/refresh/all_bank_refresh.cpp
+diff --git a/src/dram_controller/impl/generic_dram_controller.cpp b/src/dram_controller/impl/generic_dram_controller.cpp
+index a1f9f9b..feb49e8 100644
+--- a/src/dram_controller/impl/generic_dram_controller.cpp
++++ b/src/dram_controller/impl/generic_dram_controller.cpp
+@@ -1,6 +1,9 @@
+ #include "dram_controller/controller.h"
+ #include "memory_system/memory_system.h"
+ 
++#include <cstdio>
++#include <cstdlib>
++
+ namespace Ramulator {
+ 
+ class GenericDRAMController final : public IDRAMController, public Implementation {
+@@ -8,7 +11,7 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+   private:
+     std::deque<Request> pending;          // A queue for read requests that are about to finish (callback after RL)
+ 
+-    ReqBuffer m_active_buffer;            // Buffer for requests being served. This has the highest priority 
++    ReqBuffer m_active_buffer;            // Buffer for requests being served. This has the highest priority
+     ReqBuffer m_priority_buffer;          // Buffer for high-priority requests (e.g., maintenance like refresh).
+     ReqBuffer m_read_buffer;              // Read request buffer
+     ReqBuffer m_write_buffer;             // Write request buffer
+@@ -19,6 +22,23 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+     float m_wr_high_watermark;
+     bool  m_is_write_mode = false;
+ 
++    // Per-cycle command trace (env: RAMULATOR2_CMD_TRACE=<partition_id>)
++    FILE* m_cmd_trace_file = nullptr;
++    unsigned long long m_cmd_trace_count = 0;
++
++    // Dual command bus (HBM row/column bus separation)
++    bool m_dual_cmd_bus = false;
++    int  m_dual_cmd_bus_cap = 4;              // max column accesses before allowing PRE
++    std::vector<int> m_col_accesses_per_bank; // per-bank column access counter
++    int m_num_pch = 0;
++    int m_num_bg = 0;
++    int m_num_banks = 0;
++
++    size_t s_dual_issue_cycles = 0;
++    size_t s_row_only_cycles = 0;
++    size_t s_col_only_cycles = 0;
++    size_t s_idle_cycles = 0;
++
+     size_t s_row_hits = 0;
+     size_t s_row_misses = 0;
+     size_t s_row_conflicts = 0;
+@@ -55,9 +75,12 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+       m_wr_low_watermark =  param<float>("wr_low_watermark").desc("Threshold for switching back to read mode.").default_val(0.2f);
+       m_wr_high_watermark = param<float>("wr_high_watermark").desc("Threshold for switching to write mode.").default_val(0.8f);
+ 
++      m_dual_cmd_bus = param<bool>("dual_cmd_bus").desc("Enable HBM dual command bus (separate row/column buses)").default_val(false);
++      m_dual_cmd_bus_cap = param<int>("dual_cmd_bus_cap").desc("Max column accesses per row before allowing PRE").default_val(4);
++
+       m_scheduler = create_child_ifce<IScheduler>();
+-      m_refresh = create_child_ifce<IRefreshManager>();    
+-      m_rowpolicy = create_child_ifce<IRowPolicy>();    
++      m_refresh = create_child_ifce<IRefreshManager>();
++      m_rowpolicy = create_child_ifce<IRowPolicy>();
+ 
+       if (m_config["plugins"]) {
+         YAML::Node plugin_configs = m_config["plugins"];
+@@ -108,6 +131,48 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+ 
+       register_stat(s_read_latency).name("read_latency_{}", m_channel_id);
+       register_stat(s_avg_read_latency).name("avg_read_latency_{}", m_channel_id);
++
++      // Initialize dual command bus per-bank tracking
++      if (m_dual_cmd_bus) {
++        // Extract org counts from DRAM: pseudochannel(1), bankgroup(2), bank(3)
++        const auto& org = m_dram->m_organization;
++        int pch_idx = m_dram->m_levels("pseudochannel");
++        int bg_idx  = m_dram->m_levels("bankgroup");
++        int bank_idx = m_dram->m_levels("bank");
++        m_num_pch   = org.count[pch_idx];
++        m_num_bg    = org.count[bg_idx];
++        m_num_banks = org.count[bank_idx];
++        int total_banks = m_num_pch * m_num_bg * m_num_banks;
++        m_col_accesses_per_bank.resize(total_banks, 0);
++
++        register_stat(s_dual_issue_cycles).name("dual_issue_cycles_{}", m_channel_id);
++        register_stat(s_row_only_cycles).name("row_only_cycles_{}", m_channel_id);
++        register_stat(s_col_only_cycles).name("col_only_cycles_{}", m_channel_id);
++        register_stat(s_idle_cycles).name("idle_cycles_{}", m_channel_id);
++
++        std::fprintf(stdout, "DUAL_CMD_BUS: Enabled for channel %d (pch=%d, bg=%d, banks=%d, cap=%d)\n",
++                     m_channel_id, m_num_pch, m_num_bg, m_num_banks, m_dual_cmd_bus_cap);
++      }
++
++      // Command trace: set RAMULATOR2_CMD_TRACE=<partition_id> to enable.
++      // Uses RAMULATOR2_THIS_PARTITION (set by accel-sim's ramulator_dram.cc) to
++      // only trace the selected partition's controller.
++      const char* cmd_env = std::getenv("RAMULATOR2_CMD_TRACE");
++      const char* part_env = std::getenv("RAMULATOR2_THIS_PARTITION");
++      if (cmd_env && part_env) {
++        int trace_part = std::atoi(cmd_env);
++        int this_part = std::atoi(part_env);
++        if (trace_part >= 0 && this_part == trace_part) {
++          m_cmd_trace_file = std::fopen("ramulator2_cmd_trace.csv", "w");
++          if (m_cmd_trace_file) {
++            std::fprintf(m_cmd_trace_file,
++                         "cycle,cmd,bus,pch,bg,bank,row,col,is_write_mode,rd_buf,wr_buf,act_buf,pending\n");
++            std::fflush(m_cmd_trace_file);
++            std::fprintf(stdout, "RAMULATOR2_CMD_TRACE: Tracing partition %d commands to ramulator2_cmd_trace.csv\n",
++                         trace_part);
++          }
++        }
++      }
+     };
+ 
+     bool send(Request& req) override {
+@@ -182,54 +247,386 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+ 
+       m_refresh->tick();
+ 
+-      // 2. Try to find a request to serve.
+-      ReqBuffer::iterator req_it;
+-      ReqBuffer* buffer = nullptr;
+-      bool request_found = schedule_request(req_it, buffer);
++      if (!m_dual_cmd_bus) {
++        // ============================================================
++        // ORIGINAL SINGLE-BUS PATH — completely unchanged
++        // ============================================================
++
++        // 2. Try to find a request to serve.
++        ReqBuffer::iterator req_it;
++        ReqBuffer* buffer = nullptr;
++        bool request_found = schedule_request(req_it, buffer);
++
++        // 2.1 Take row policy action
++        m_rowpolicy->update(request_found, req_it);
++
++        // 3. Update all plugins
++        for (auto plugin : m_plugins) {
++          plugin->update(request_found, req_it);
++        }
++
++        // 4. Finally, issue the commands to serve the request
++        if (request_found) {
++          // If we find a real request to serve
++          if (req_it->is_stat_updated == false) {
++            update_request_stats(req_it);
++          }
++          m_dram->issue_command(req_it->command, req_it->addr_vec);
+ 
+-      // 2.1 Take row policy action
+-      m_rowpolicy->update(request_found, req_it);
++          // Log command to trace
++          log_command(req_it, "SINGLE");
+ 
+-      // 3. Update all plugins
+-      for (auto plugin : m_plugins) {
+-        plugin->update(request_found, req_it);
++          // If we are issuing the last command, set depart clock cycle and move the request to the pending queue
++          handle_post_issue(req_it, buffer);
++
++        } else {
++          log_idle_cycle();
++        }
++
++        return;
+       }
+ 
+-      // 4. Finally, issue the commands to serve the request
+-      if (request_found) {
+-        // If we find a real request to serve
+-        if (req_it->is_stat_updated == false) {
+-          update_request_stats(req_it);
+-        }
+-        m_dram->issue_command(req_it->command, req_it->addr_vec);
+-
+-        // If we are issuing the last command, set depart clock cycle and move the request to the pending queue
+-        if (req_it->command == req_it->final_command) {
+-          if (req_it->type_id == Request::Type::Read) {
+-            req_it->depart = m_clk + m_dram->m_read_latency;
+-            pending.push_back(*req_it);
+-          } else if (req_it->type_id == Request::Type::Write) {
+-            // TODO: Add code to update statistics
++      // ============================================================
++      // DUAL-BUS PATH — separate row (ACT/PRE) and column (RD/WR) buses
++      // ============================================================
++
++      // Check refresh first — blocks BOTH buses
++      if (m_priority_buffer.size() != 0) {
++        auto pri_it = m_priority_buffer.begin();
++        pri_it->command = m_dram->get_preq_command(pri_it->final_command, pri_it->addr_vec);
++
++        if (m_dram->check_ready(pri_it->command, pri_it->addr_vec)) {
++          // Refresh command is ready — issue it on row bus, block column bus
++          m_dram->issue_command(pri_it->command, pri_it->addr_vec);
++
++          // Row policy + plugins see this as the sole command
++          m_rowpolicy->update(true, pri_it);
++          for (auto plugin : m_plugins) {
++            plugin->update(true, pri_it);
+           }
+-          buffer->remove(req_it);
++
++          log_command(pri_it, "ROW");
++          handle_post_issue(pri_it, &m_priority_buffer);
++          s_row_only_cycles++;
++          return;
+         } else {
+-          if (m_dram->m_command_meta(req_it->command).is_opening) {
+-            if (m_active_buffer.enqueue(*req_it)) {
+-              buffer->remove(req_it);
+-            }
++          // Refresh pending but not ready — block both buses
++          ReqBuffer::iterator dummy_it = m_active_buffer.end();
++          m_rowpolicy->update(false, dummy_it);
++          for (auto plugin : m_plugins) {
++            plugin->update(false, dummy_it);
+           }
++          log_idle_cycle();
++          s_idle_cycles++;
++          return;
++        }
++      }
++
++      // Prepare command fields for scheduling: call get_best_request on both buffers
++      // to populate req.command for all entries via the scheduler's side effects
++      set_write_mode();
++      auto& rw_buffer = m_is_write_mode ? m_write_buffer : m_read_buffer;
++
++      // Let scheduler set command fields on active buffer and rw_buffer
++      // (get_best_request calls get_preq_command on all entries as a side effect)
++      auto sched_active_it = m_scheduler->get_best_request(m_active_buffer);
++      auto sched_rw_it = m_scheduler->get_best_request(rw_buffer);
++
++      // Schedule column bus (RD/WR)
++      ReqBuffer::iterator col_it;
++      ReqBuffer* col_buffer = nullptr;
++      bool col_found = schedule_column_command(col_it, col_buffer, sched_active_it, sched_rw_it, rw_buffer);
++
++      // Schedule row bus (ACT/PRE)
++      ReqBuffer::iterator row_it;
++      ReqBuffer* row_buffer = nullptr;
++      bool row_found = schedule_row_command(row_it, row_buffer, rw_buffer, col_it, col_found);
++
++      // Safety: if both target the same bank, drop the row command
++      if (col_found && row_found && same_bank(col_it->addr_vec, row_it->addr_vec)) {
++        row_found = false;
++      }
++
++      // Update row policy + plugins (column command is primary)
++      if (col_found) {
++        m_rowpolicy->update(true, col_it);
++        for (auto plugin : m_plugins) {
++          plugin->update(true, col_it);
++        }
++      } else if (row_found) {
++        m_rowpolicy->update(true, row_it);
++        for (auto plugin : m_plugins) {
++          plugin->update(true, row_it);
+         }
++      } else {
++        ReqBuffer::iterator dummy_it = m_active_buffer.end();
++        m_rowpolicy->update(false, dummy_it);
++        for (auto plugin : m_plugins) {
++          plugin->update(false, dummy_it);
++        }
++      }
++
++      // Issue column command first, then row command
++      if (col_found) {
++        if (col_it->is_stat_updated == false) {
++          update_request_stats(col_it);
++        }
++        m_dram->issue_command(col_it->command, col_it->addr_vec);
++        log_command(col_it, "COL");
+ 
++        // Track per-bank column accesses
++        if (m_dram->m_command_meta(col_it->command).is_accessing) {
++          m_col_accesses_per_bank[get_flat_bank_id(col_it->addr_vec)]++;
++        }
++
++        handle_post_issue(col_it, col_buffer);
+       }
+ 
++      if (row_found) {
++        if (row_it->is_stat_updated == false) {
++          update_request_stats(row_it);
++        }
++        m_dram->issue_command(row_it->command, row_it->addr_vec);
++        log_command(row_it, "ROW");
++
++        // Reset counter on PRE
++        if (m_dram->m_command_meta(row_it->command).is_closing) {
++          m_col_accesses_per_bank[get_flat_bank_id(row_it->addr_vec)] = 0;
++        }
++
++        handle_post_issue(row_it, row_buffer);
++      }
++
++      // Update dual-bus stats
++      if (col_found && row_found) {
++        s_dual_issue_cycles++;
++      } else if (col_found) {
++        s_col_only_cycles++;
++      } else if (row_found) {
++        s_row_only_cycles++;
++      } else {
++        s_idle_cycles++;
++        log_idle_cycle();
++      }
+     };
+ 
+ 
+   private:
++    // ============================================================
++    // Dual command bus helper functions
++    // ============================================================
++
++    /**
++     * @brief    Classifies a command as row bus (ACT/PRE) vs column bus (RD/WR)
++     * @details  Row bus: ACT (is_opening), PRE/PREA (is_closing && !is_accessing)
++     *           Column bus: RD/WR (is_accessing), RDA/WRA (is_accessing && is_closing)
++     */
++    bool is_row_command(int command) {
++      return !m_dram->m_command_meta(command).is_accessing;
++    }
++
++    /**
++     * @brief    Compute flat bank index for per-bank tracking
++     */
++    int get_flat_bank_id(const AddrVec_t& addr_vec) {
++      int pch  = addr_vec[1];
++      int bg   = addr_vec[2];
++      int bank = addr_vec[3];
++      return pch * (m_num_bg * m_num_banks) + bg * m_num_banks + bank;
++    }
++
++    /**
++     * @brief    Check if two addr_vecs target the same bank
++     */
++    bool same_bank(const AddrVec_t& a, const AddrVec_t& b) {
++      for (int i = 0; i <= m_bank_addr_idx; i++) {
++        if (a[i] != b[i]) return false;
++      }
++      return true;
++    }
++
++    /**
++     * @brief    Check if a closing command conflicts with requests in the active buffer
++     * @details  Extracted from original schedule_request lines 440-458
++     */
++    bool conflicts_with_active_buffer(ReqBuffer::iterator& req_it) {
++      if (!m_dram->m_command_meta(req_it->command).is_closing) return false;
++      auto& rowgroup = req_it->addr_vec;
++      for (auto _it = m_active_buffer.begin(); _it != m_active_buffer.end(); _it++) {
++        auto& _it_rowgroup = _it->addr_vec;
++        bool is_matching = true;
++        for (int i = 0; i < m_bank_addr_idx + 1; i++) {
++          if (_it_rowgroup[i] != rowgroup[i] && _it_rowgroup[i] != -1 && rowgroup[i] != -1) {
++            is_matching = false;
++            break;
++          }
++        }
++        if (is_matching) {
++          return true;
++        }
++      }
++      return false;
++    }
++
++    /**
++     * @brief    Check if a buffer has pending row-hit requests to the same bank as a PRE request
++     */
++    bool has_pending_row_hits(ReqBuffer::iterator& pre_req, ReqBuffer& buffer) {
++      for (auto it = buffer.begin(); it != buffer.end(); it++) {
++        if (&(*it) == &(*pre_req)) continue;  // skip the PRE request itself
++        if (!same_bank(it->addr_vec, pre_req->addr_vec)) continue;
++        // Check if this request is a row hit (same row is open)
++        if (m_dram->check_rowbuffer_hit(it->final_command, it->addr_vec))
++          return true;
++      }
++      return false;
++    }
++
++    /**
++     * @brief    Handle post-issue bookkeeping (move to pending/active, remove from buffer)
++     */
++    void handle_post_issue(ReqBuffer::iterator& req_it, ReqBuffer* buffer) {
++      if (req_it->command == req_it->final_command) {
++        if (req_it->type_id == Request::Type::Read) {
++          req_it->depart = m_clk + m_dram->m_read_latency;
++          pending.push_back(*req_it);
++        } else if (req_it->type_id == Request::Type::Write) {
++          if (req_it->callback) {
++            req_it->callback(*req_it);
++          }
++        }
++        buffer->remove(req_it);
++      } else {
++        if (m_dram->m_command_meta(req_it->command).is_opening) {
++          if (m_active_buffer.enqueue(*req_it)) {
++            buffer->remove(req_it);
++          }
++        }
++      }
++    }
++
++    /**
++     * @brief    Log a command to the trace file
++     */
++    void log_command(ReqBuffer::iterator& req_it, const char* bus_label) {
++      if (!m_cmd_trace_file) return;
++      const auto& av = req_it->addr_vec;
++      int pch = (av.size() > 1) ? av[1] : -1;
++      int bg  = (av.size() > 2) ? av[2] : -1;
++      int bank = (av.size() > 3) ? av[3] : -1;
++      int row = (av.size() > 4) ? av[4] : -1;
++      int col = (av.size() > 5) ? av[5] : -1;
++      std::string_view cmd_name = m_dram->m_commands(req_it->command);
++      std::fprintf(m_cmd_trace_file, "%lld,%.*s,%s,%d,%d,%d,%d,%d,%d,%zu,%zu,%zu,%zu\n",
++                   m_clk,
++                   (int)cmd_name.size(), cmd_name.data(),
++                   bus_label,
++                   pch, bg, bank, row, col,
++                   (int)m_is_write_mode,
++                   m_read_buffer.size(), m_write_buffer.size(),
++                   m_active_buffer.size(), pending.size());
++      if (++m_cmd_trace_count % 50000 == 0)
++        std::fflush(m_cmd_trace_file);
++    }
++
++    /**
++     * @brief    Log an idle cycle to the trace file
++     */
++    void log_idle_cycle() {
++      if (!m_cmd_trace_file) return;
++      std::fprintf(m_cmd_trace_file, "%lld,IDLE,NONE,-1,-1,-1,-1,-1,%d,%zu,%zu,%zu,%zu\n",
++                   m_clk, (int)m_is_write_mode,
++                   m_read_buffer.size(), m_write_buffer.size(),
++                   m_active_buffer.size(), pending.size());
++      if (++m_cmd_trace_count % 50000 == 0)
++        std::fflush(m_cmd_trace_file);
++    }
++
++    /**
++     * @brief    Schedule a column bus command (RD/WR)
++     * @details  Checks active buffer first (already ACT'd), then rw_buffer for row hits
++     */
++    bool schedule_column_command(ReqBuffer::iterator& col_it, ReqBuffer*& col_buffer,
++                                 ReqBuffer::iterator& sched_active_it,
++                                 ReqBuffer::iterator& sched_rw_it,
++                                 ReqBuffer& rw_buffer) {
++      // 1. Check active buffer — requests already ACT'd, waiting for RD/WR timing
++      if (sched_active_it != m_active_buffer.end()) {
++        // The scheduler picked the best request; its command should be RD/WR (column)
++        if (!is_row_command(sched_active_it->command) &&
++            m_dram->check_ready(sched_active_it->command, sched_active_it->addr_vec)) {
++          col_it = sched_active_it;
++          col_buffer = &m_active_buffer;
++          return true;
++        }
++      }
++
++      // 2. Check rw_buffer for ready column commands (row hits — no ACT needed)
++      // get_best_request already set req.command for all entries via get_preq_command
++      for (auto it = rw_buffer.begin(); it != rw_buffer.end(); it++) {
++        if (!is_row_command(it->command) &&
++            m_dram->check_ready(it->command, it->addr_vec)) {
++          col_it = it;
++          col_buffer = &rw_buffer;
++          return true;
++        }
++      }
++
++      return false;
++    }
++
++    /**
++     * @brief    Schedule a row bus command (ACT/PRE)
++     * @details  Scans rw_buffer for requests needing ACT or PRE, with row-hit protection
++     */
++    bool schedule_row_command(ReqBuffer::iterator& row_it, ReqBuffer*& row_buffer,
++                              ReqBuffer& rw_buffer,
++                              ReqBuffer::iterator& col_it, bool col_found) {
++      // Scan rw_buffer for entries where command is a row command and ready
++      for (auto it = rw_buffer.begin(); it != rw_buffer.end(); it++) {
++        if (!is_row_command(it->command)) continue;
++        if (!m_dram->check_ready(it->command, it->addr_vec)) continue;
++
++        // For PRE commands, apply guards
++        if (m_dram->m_command_meta(it->command).is_closing) {
++          // Guard 1: don't close a row with pending active buffer requests
++          if (conflicts_with_active_buffer(it)) continue;
++
++          // Guard 2: row-hit protection with cap
++          int flat_bank = get_flat_bank_id(it->addr_vec);
++          if (m_col_accesses_per_bank[flat_bank] < m_dual_cmd_bus_cap) {
++            // Cap not reached — check if there are pending row hits
++            if (has_pending_row_hits(it, rw_buffer)) continue;
++          }
++          // Cap reached OR no more row hits → allow PRE
++        }
++
++        row_it = it;
++        row_buffer = &rw_buffer;
++        return true;
++      }
++
++      // Also check active buffer for row commands (e.g., if scheduler picked a request
++      // whose prereq is still a row command — unlikely but possible)
++      for (auto it = m_active_buffer.begin(); it != m_active_buffer.end(); it++) {
++        if (!is_row_command(it->command)) continue;
++        if (!m_dram->check_ready(it->command, it->addr_vec)) continue;
++        if (m_dram->m_command_meta(it->command).is_closing && conflicts_with_active_buffer(it)) continue;
++
++        row_it = it;
++        row_buffer = &m_active_buffer;
++        return true;
++      }
++
++      return false;
++    }
++
++    // ============================================================
++    // Original helper functions (unchanged)
++    // ============================================================
++
+     /**
+      * @brief    Helper function to check if a request is hitting an open row
+-     * @details
+-     * 
+      */
+     bool is_row_hit(ReqBuffer::iterator& req)
+     {
+@@ -237,24 +634,17 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+     }
+     /**
+      * @brief    Helper function to check if a request is opening a row
+-     * @details
+-     * 
+     */
+     bool is_row_open(ReqBuffer::iterator& req)
+     {
+         return m_dram->check_node_open(req->final_command, req->addr_vec);
+     }
+ 
+-    /**
+-     * @brief    
+-     * @details
+-     * 
+-     */
+     void update_request_stats(ReqBuffer::iterator& req)
+     {
+       req->is_stat_updated = true;
+ 
+-      if (req->type_id == Request::Type::Read) 
++      if (req->type_id == Request::Type::Read)
+       {
+         if (is_row_hit(req)) {
+           s_read_row_hits++;
+@@ -271,9 +661,9 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+           s_row_misses++;
+           if (req->source_id != -1)
+             s_read_row_misses_per_core[req->source_id]++;
+-        } 
+-      } 
+-      else if (req->type_id == Request::Type::Write) 
++        }
++      }
++      else if (req->type_id == Request::Type::Write)
+       {
+         if (is_row_hit(req)) {
+           s_write_row_hits++;
+@@ -320,7 +710,7 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+ 
+     /**
+      * @brief    Checks if we need to switch to write mode
+-     * 
++     *
+      */
+     void set_write_mode() {
+       if (!m_is_write_mode) {
+@@ -337,7 +727,7 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+ 
+     /**
+      * @brief    Helper function to find a request to schedule from the buffers.
+-     * 
++     *           Used only in single-bus mode.
+      */
+     bool schedule_request(ReqBuffer::iterator& req_it, ReqBuffer*& req_buffer) {
+       bool request_found = false;
+@@ -356,7 +746,7 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+           req_buffer = &m_priority_buffer;
+           req_it = m_priority_buffer.begin();
+           req_it->command = m_dram->get_preq_command(req_it->final_command, req_it->addr_vec);
+-          
++
+           request_found = m_dram->check_ready(req_it->command, req_it->addr_vec);
+           if (!request_found & m_priority_buffer.size() != 0) {
+             return false;
+@@ -407,9 +797,15 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
+       s_write_queue_len_avg = (float) s_write_queue_len / (float) m_clk;
+       s_priority_queue_len_avg = (float) s_priority_queue_len / (float) m_clk;
+ 
++      if (m_cmd_trace_file) {
++        std::fflush(m_cmd_trace_file);
++        std::fclose(m_cmd_trace_file);
++        m_cmd_trace_file = nullptr;
++      }
++
+       return;
+     }
+ 
+ };
+-  
++
+ }   // namespace Ramulator
+diff --git a/src/dram_controller/impl/rowpolicy/basic_rowpolicies.cpp b/src/dram_controller/impl/rowpolicy/basic_rowpolicies.cpp
+index 36a94d9..7a1b0e2 100644
+--- a/src/dram_controller/impl/rowpolicy/basic_rowpolicies.cpp
++++ b/src/dram_controller/impl/rowpolicy/basic_rowpolicies.cpp
+@@ -10,17 +10,15 @@ namespace Ramulator {
+ class OpenRowPolicy : public IRowPolicy, public Implementation {
+   RAMULATOR_REGISTER_IMPLEMENTATION(IRowPolicy, OpenRowPolicy, "OpenRowPolicy", "Open Row Policy.")
+   private:
+-    
++
+   public:
+     void init() override { };
+ 
+     void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override { };
+ 
+-    void update(bool request_found, ReqBuffer::iterator& req_it) override { 
++    void update(bool request_found, ReqBuffer::iterator& req_it) override {
+       // OpenRowPolicy does not need to take any actions
+     };
+-
+-
+ };
+ 
+ class ClosedRowPolicy : public IRowPolicy, public Implementation {
+@@ -51,61 +49,61 @@ class ClosedRowPolicy : public IRowPolicy, public Implementation {
+       m_ctrl = cast_parent<IDRAMController>();
+       m_dram = m_ctrl->m_dram;
+ 
+-      m_cap = param<int>("cap").default_val(10000000); // TODO
++      m_cap = param<int>("cap").default_val(4); // TODO
+ 
+-      m_rank_level = m_dram->m_levels("rank");
++      // Rank level is optional (HBM has no rank)
++      try {
++        m_rank_level = m_dram->m_levels("rank");
++        m_num_ranks = m_dram->get_level_size("rank");
++      } catch (const std::out_of_range&) {
++        m_rank_level = -1;
++        m_num_ranks = 1;
++      }
+       m_bankgroup_level = m_dram->m_levels("bankgroup");
+       m_bank_level = m_dram->m_levels("bank");
+       m_row_level = m_dram->m_levels("row");
+ 
+       m_PRE_req_id = m_dram->m_requests("close-row");
+ 
+-      m_num_ranks = m_dram->get_level_size("rank");
+       m_num_bankgroups = m_dram->get_level_size("bankgroup");
+       m_num_banks = m_dram->get_level_size("bank");
+-      
++
+       m_col_accesses.resize(m_num_banks * m_num_bankgroups * m_num_ranks, 0);
+ 
+       register_stat(s_num_close_reqs).name("num_close_reqs");
+     };
+ 
++    int get_flat_bank_id(const AddrVec_t& addr_vec) {
++      int rank_id = (m_rank_level >= 0) ? addr_vec[m_rank_level] : 0;
++      return addr_vec[m_bank_level] +
++             addr_vec[m_bankgroup_level] * m_num_banks +
++             rank_id * m_num_banks * m_num_bankgroups;
++    }
++
+     void update(bool request_found, ReqBuffer::iterator& req_it) override {
+ 
+       if (!request_found)
+         return;
+ 
+       if (m_dram->m_command_meta(req_it->command).is_closing ||
+-          m_dram->m_command_meta(req_it->command).is_refreshing)  // PRE or REF 
+-      {  
++          m_dram->m_command_meta(req_it->command).is_refreshing)  // PRE or REF
++      {
+ 
+         if (req_it->addr_vec[m_bankgroup_level] == -1 && req_it->addr_vec[m_bank_level] == -1) {  // all bank closes
+-          for (int b = 0; b < m_num_banks; b++) {
+-            for (int bg = 0; bg < m_num_bankgroups; bg++) {
+-              int rank_id = req_it->addr_vec[m_rank_level];
+-              int flat_bank_id = b + bg * m_num_banks + rank_id * m_num_banks * m_num_bankgroups;
+-              m_col_accesses[flat_bank_id] = 0;
+-            }
+-          }
++          for (auto& c : m_col_accesses) c = 0;
+         } else if (req_it->addr_vec[m_bankgroup_level] == -1) {  // same bank closes
+           for (int bg = 0; bg < m_num_bankgroups; bg++) {
+             int bank_id = req_it->addr_vec[m_bank_level];
+-            int rank_id = req_it->addr_vec[m_rank_level];
++            int rank_id = (m_rank_level >= 0) ? req_it->addr_vec[m_rank_level] : 0;
+             int flat_bank_id = bank_id + bg * m_num_banks + rank_id * m_num_banks * m_num_bankgroups;
+             m_col_accesses[flat_bank_id] = 0;
+           }
+         } else {  // single bank closes  (PRE, VRR, RDA, WRA)
+-          int flat_bank_id = req_it->addr_vec[m_bank_level] + 
+-                             req_it->addr_vec[m_bankgroup_level] * m_num_banks + 
+-                             req_it->addr_vec[m_rank_level] * m_num_banks * m_num_bankgroups;
+-
+-          m_col_accesses[flat_bank_id] = 0;
++          m_col_accesses[get_flat_bank_id(req_it->addr_vec)] = 0;
+         }
+       } else if (m_dram->m_command_meta(req_it->command).is_accessing)  // RD or WR
+       {
+-        int flat_bank_id = req_it->addr_vec[m_bank_level] + 
+-                           req_it->addr_vec[m_bankgroup_level] * m_num_banks + 
+-                           req_it->addr_vec[m_rank_level] * m_num_banks * m_num_bankgroups;
+-        
++        int flat_bank_id = get_flat_bank_id(req_it->addr_vec);
+         m_col_accesses[flat_bank_id]++;
+ 
+         if (m_col_accesses[flat_bank_id] >= m_cap) {
+diff --git a/src/dram_controller/impl/scheduler/bliss_generic_scheduler.cpp b/src/dram_controller/impl/scheduler/bliss_generic_scheduler.cpp
+new file mode 100644
+index 0000000..e4ed7e5
+--- /dev/null
++++ b/src/dram_controller/impl/scheduler/bliss_generic_scheduler.cpp
+@@ -0,0 +1,99 @@
++// BLISS scheduler adapted for the Generic controller (IScheduler interface).
++// The original BLISS scheduler implements IBHScheduler, which only works with
++// the BlockHammer controller. This version works with the Generic controller.
++//
++// Usage in YAML:
++//   Controller:
++//     impl: Generic
++//     Scheduler:
++//       impl: BLISS
++//     plugins:
++//       - impl: BLISS
++//         blacklist_thresh: 4
++//         unblacklist_cycles: 10000
++
++#include <vector>
++
++#include "base/base.h"
++#include "dram_controller/controller.h"
++#include "dram_controller/scheduler.h"
++#include "dram_controller/impl/plugin/bliss/bliss.h"
++
++namespace Ramulator {
++
++class BLISSGenericScheduler : public IScheduler, public Implementation {
++  RAMULATOR_REGISTER_IMPLEMENTATION(IScheduler, BLISSGenericScheduler, "BLISS", "BLISS Scheduler for Generic controller.")
++
++  private:
++    IDRAM* m_dram = nullptr;
++    IBLISS* m_bliss = nullptr;
++
++    int m_req_rd = -1;
++    int m_req_wr = -1;
++
++  public:
++    void init() override { }
++
++    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
++      auto* ctrl = cast_parent<IDRAMController>();
++      m_dram = ctrl->m_dram;
++
++      m_req_rd = m_dram->m_requests("read");
++      m_req_wr = m_dram->m_requests("write");
++
++      // Find the BLISS plugin in the controller's plugin list
++      for (auto* plugin : ctrl->m_plugins) {
++        m_bliss = dynamic_cast<IBLISS*>(plugin);
++        if (m_bliss) break;
++      }
++
++      if (!m_bliss) {
++        throw ConfigurationError(
++            "[BLISSGenericScheduler] Requires BLISS plugin. Add to YAML:\n"
++            "  plugins:\n"
++            "    - impl: BLISS\n"
++            "      blacklist_thresh: 4\n"
++            "      unblacklist_cycles: 10000");
++      }
++    }
++
++    ReqBuffer::iterator compare(ReqBuffer::iterator req1, ReqBuffer::iterator req2) override {
++      // Priority 1: safe (not blacklisted) over unsafe
++      bool safe1 = !is_blacklisted_rw(req1);
++      bool safe2 = !is_blacklisted_rw(req2);
++      if (safe1 ^ safe2)
++        return safe1 ? req1 : req2;
++
++      // Priority 2: ready (command can issue now) over not ready
++      bool ready1 = m_dram->check_ready(req1->command, req1->addr_vec);
++      bool ready2 = m_dram->check_ready(req2->command, req2->addr_vec);
++      if (ready1 ^ ready2)
++        return ready1 ? req1 : req2;
++
++      // Fallback: FCFS
++      return (req1->arrive <= req2->arrive) ? req1 : req2;
++    }
++
++    ReqBuffer::iterator get_best_request(ReqBuffer& buffer) override {
++      if (buffer.size() == 0)
++        return buffer.end();
++
++      for (auto& req : buffer) {
++        req.command = m_dram->get_preq_command(req.final_command, req.addr_vec);
++      }
++
++      auto candidate = buffer.begin();
++      for (auto next = std::next(buffer.begin(), 1); next != buffer.end(); next++) {
++        candidate = compare(candidate, next);
++      }
++      return candidate;
++    }
++
++  private:
++    bool is_blacklisted_rw(ReqBuffer::iterator& req) {
++      bool is_rw = (req->type_id == m_req_rd || req->type_id == m_req_wr);
++      return is_rw && m_bliss->is_blacklisted(req->source_id);
++    }
++};
++
++}       // namespace Ramulator
+diff --git a/src/memory_system/impl/generic_DRAM_system.cpp b/src/memory_system/impl/generic_DRAM_system.cpp
+index a7cce15..9e3eb90 100644
+--- a/src/memory_system/impl/generic_DRAM_system.cpp
++++ b/src/memory_system/impl/generic_DRAM_system.cpp
+@@ -4,6 +4,9 @@
+ #include "addr_mapper/addr_mapper.h"
+ #include "dram/dram.h"
+ 
++#include <cstdio>
++#include <cstdlib>
++
+ namespace Ramulator {
+ 
+ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+@@ -15,6 +18,11 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+     IAddrMapper*  m_addr_mapper;
+     std::vector<IDRAMController*> m_controllers;
+ 
++    // Per-request channel trace (env: RAMULATOR2_TRACE_CHANNEL=<id>)
++    FILE* m_trace_file = nullptr;
++    int m_trace_channel = -1;
++    unsigned long long m_trace_count = 0;
++
+   public:
+     int s_num_read_requests = 0;
+     int s_num_write_requests = 0;
+@@ -43,6 +51,26 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+       register_stat(s_num_read_requests).name("total_num_read_requests");
+       register_stat(s_num_write_requests).name("total_num_write_requests");
+       register_stat(s_num_other_requests).name("total_num_other_requests");
++
++      // Per-request channel trace: set RAMULATOR2_TRACE_CHANNEL=<partition_id> to enable.
++      // Each accel-sim partition creates a single-channel Ramulator2 instance, so the
++      // internal channel_id is always 0. We use RAMULATOR2_THIS_PARTITION (set by
++      // ramulator_dram.cc) to determine if THIS instance is the one to trace.
++      const char* env = std::getenv("RAMULATOR2_TRACE_CHANNEL");
++      const char* part_env = std::getenv("RAMULATOR2_THIS_PARTITION");
++      if (env && part_env) {
++        m_trace_channel = std::atoi(env);
++        int this_partition = std::atoi(part_env);
++        if (m_trace_channel >= 0 && this_partition == m_trace_channel) {
++          m_trace_file = std::fopen("ramulator2_channel_trace.csv", "w");
++          if (m_trace_file) {
++            std::fprintf(m_trace_file, "cycle,addr,channel,pch,bg,bank,row,col,type\n");
++            std::fflush(m_trace_file);
++            std::fprintf(stdout, "RAMULATOR2_TRACE: Tracing partition %d to ramulator2_channel_trace.csv\n",
++                         m_trace_channel);
++          }
++        }
++      }
+     };
+ 
+     void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override { }
+@@ -67,6 +95,20 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+             break;
+           }
+         }
++
++        // Log per-request trace (only the selected partition's instance has m_trace_file open)
++        if (m_trace_file) {
++          // addr_vec: [0]=channel [1]=pch [2]=bg [3]=bank [4]=row [5]=col
++          std::fprintf(m_trace_file, "%llu,0x%llx,%d,%d,%d,%d,%d,%d,%s\n",
++                       (unsigned long long)m_clk,
++                       (unsigned long long)req.addr,
++                       req.addr_vec[0], req.addr_vec[1], req.addr_vec[2],
++                       req.addr_vec[3], req.addr_vec[4], req.addr_vec[5],
++                       req.type_id == Request::Type::Read ? "RD" : "WR");
++          if (++m_trace_count % 10000 == 0) {
++            std::fflush(m_trace_file);
++          }
++        }
+       }
+ 
+       return is_success;
+@@ -84,6 +126,14 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+       return m_dram->m_timing_vals("tCK_ps") / 1000.0f;
+     }
+ 
++    ~GenericDRAMSystem() {
++      if (m_trace_file) {
++        std::fflush(m_trace_file);
++        std::fclose(m_trace_file);
++        m_trace_file = nullptr;
++      }
++    }
++
+     // const SpecDef& get_supported_requests() override {
+     //   return m_dram->m_requests;
+     // };
